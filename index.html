@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Imunisasi HB0</title>
+  <!-- TailwindCSS untuk styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Styling tambahan untuk spinner loading */
+    .loading-spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: #3498db;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    /* Styling untuk Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #10B981; /* green-500 */
+      color: white;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem; /* Ukuran icon '+' */
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      z-index: 30; /* Di atas modal tapi di bawah modal utama */
+    }
+    .fab:hover {
+      background-color: #059669; /* green-600 */
+    }
+
+    /* Custom Alert Modal Styling */
+    .custom-alert-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100; /* Pastikan di atas semua elemen lain */
+    }
+    .custom-alert-content {
+      background-color: white;
+      padding: 24px;
+      border-radius: 0.75rem; /* rounded-xl */
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+      max-width: 384px; /* max-w-sm */
+      width: 100%;
+      text-align: center;
+    }
+    /* Style untuk pagination */
+    .pagination-button {
+      @apply mx-0.5 text-sm font-medium;
+    }
+    .pagination-button.active {
+      @apply bg-green-600 text-white shadow-md;
+    }
+    .pagination-button:not(.active):hover:not([disabled]) {
+      @apply bg-gray-200;
+    }
+    .pagination-button[disabled] {
+      @apply opacity-50 cursor-not-allowed;
+    }
+    /* Styling for the report table */
+    .report-table-container {
+      overflow-x: auto; /* Enable horizontal scrolling for smaller screens */
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .report-table th, .report-table td {
+      border: 1px solid #e2e8f0; /* gray-200 */
+      padding: 0.75rem;
+      text-align: left;
+    }
+    .report-table th {
+      background-color: #f8fafc; /* gray-50 */
+      font-weight: 600;
+      color: #1a202c; /* gray-900 */
+      white-space: nowrap; /* Prevent headers from wrapping */
+    }
+    .report-table tr:nth-child(even) {
+      background-color: #f0f4f8; /* blue-gray-50 */
+    }
+    .report-table tfoot td {
+      font-weight: 700;
+      background-color: #e2e8f0; /* gray-200 */
+    }
+    
+    /* Responsive improvements for mobile */
+    @media (max-width: 640px) {
+      .report-table {
+        font-size: 0.8rem;
+      }
+      .report-table th, .report-table td {
+        padding: 0.5rem;
+      }
+    }
+    
+    /* Smooth transitions for better UX */
+    .transition-all {
+      transition: all 0.2s ease-in-out;
+    }
+    
+    /* Better focus states for accessibility */
+    button:focus, a:focus {
+      outline: 2px solid #10B981;
+      outline-offset: 2px;
+    }
+    
+    /* Custom scrollbar for better mobile experience */
+    .overflow-y-auto::-webkit-scrollbar {
+      width: 6px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    
+           /* Improved card spacing for mobile */
+       @media (max-width: 640px) {
+         #hb0DataList {
+           gap: 0.5rem;
+         }
+         
+         #hb0DataList > div {
+           margin-bottom: 0.5rem;
+         }
+         
+         /* Compact card styling for mobile */
+         #hb0DataList .bg-white {
+           min-height: auto;
+         }
+       }
+    
+    /* Better touch targets for mobile */
+    @media (max-width: 640px) {
+      button, a {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+  
+/* ==== Toast + Badge Styles ==== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+.toast {
+  background: #333;
+  color: #fff;
+  padding: 10px 15px;
+  margin-top: 5px;
+  border-radius: 5px;
+  font-size: 14px;
+  opacity: 0.9;
+  animation: fadein 0.5s, fadeout 0.5s 3s;
+}
+.toast.success { background: #28a745; }
+.toast.error { background: #dc3545; }
+.toast.warning { background: #ffc107; color:#000; }
+.toast.info { background: #17a2b8; }
+@keyframes fadein { from { opacity:0; } to { opacity:0.9; } }
+@keyframes fadeout { from { opacity:0.9; } to { opacity:0; } }
+
+.badge-pending {
+  color: #dc3545;
+  font-size: 12px;
+  font-style: italic;
+  margin: 2px 0 0 0;
+}
+/* ==== End Toast + Badge Styles ==== */
+
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- ====== Top Navigation Bar ====== -->
+  <nav class="bg-gradient-to-r from-green-700 to-green-800 p-3 sm:p-4 text-white shadow-lg flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center space-x-3">
+      <!-- Menu Button moved before app name -->
+      <button id="menuButton" class="text-white hover:text-green-200 focus:outline-none focus:ring-2 focus:ring-green-300 rounded-lg p-1 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+      
+      <!-- App Name with Icon -->
+      <div class="flex items-center">
+        <svg class="w-6 h-6 mr-2 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+        </svg>
+        <h2 class="font-bold text-lg sm:text-xl">HB0 App</h2>
+      </div>
+      
+      <!-- Network Status - Icon only on small screens -->
+      <div class="flex items-center text-xs sm:text-sm bg-green-600 px-2 py-1 rounded-full">
+        <span class="w-2 h-2 rounded-full mr-1" id="networkIndicator"></span>
+        <span id="networkText" class="hidden sm:inline"></span>
+      </div>
+    </div>
+    
+    <div class="flex items-center space-x-2 sm:space-x-4">
+      <!-- User Info - Stacked on small screens -->
+      <div id="loggedInUserInfo" class="flex flex-col items-end text-xs sm:text-sm">
+        <span id="userEmail" class="text-xs opacity-75"></span>
+        <span id="userDesa" class="font-medium"></span>
+      </div>
+      
+      <!-- Logout Button - Icon only on small screens -->
+      <button id="logoutButton" class="bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2 rounded-full shadow-md transition-colors flex items-center" title="Logout">
+        <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+        </svg>
+        <span class="hidden sm:inline">Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====== Menu Overlay (New) ====== -->
+  <div id="menuOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-start">
+    <div class="bg-white w-64 sm:w-72 h-full shadow-xl p-4 relative transform transition-transform duration-300 ease-in-out">
+      <button id="closeMenuButton" class="absolute top-3 right-3 text-gray-600 hover:text-gray-900 text-2xl leading-none p-1 rounded-full hover:bg-gray-100 transition-colors">&times;</button>
+      <div class="flex items-center mb-4">
+        <svg class="w-6 h-6 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+        <h3 class="font-semibold text-lg text-gray-800">Menu</h3>
+      </div>
+      <ul class="space-y-1">
+        <li>
+          <a href="#" id="navHome" class="flex items-center p-2 text-gray-700 hover:text-green-700 hover:bg-green-50 font-medium text-sm rounded-md transition-colors">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+            </svg>
+            Beranda (Daftar HB0)
+          </a>
+        </li>
+        <li>
+          <a href="#" id="navReports" class="flex items-center p-2 text-gray-700 hover:text-green-700 hover:bg-green-50 font-medium text-sm rounded-md transition-colors">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            Laporan Rekapitulasi
+          </a>
+        </li>
+        <li>
+          <a href="#" id="navIndividualReports" class="flex items-center p-2 text-gray-700 hover:text-green-700 hover:bg-green-50 font-medium text-sm rounded-md transition-colors">
+            <svg class="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+            Laporan Individu
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ====== Modal Registrasi Email ====== -->
+  <div id="registerModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 hidden z-50">
+    <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full">
+      <h2 class="font-bold text-lg mb-4">Daftarkan Email</h2>
+      <input type="email" id="registerEmail" placeholder="Masukkan Email"
+             class="w-full border p-2 mb-4 rounded">
+      <button id="btnRegister" class="w-full bg-green-600 text-white p-2 rounded">Daftar</button>
+    </div>
+  </div>
+
+  <!-- ====== Modal Login Desa ====== -->
+  <div id="desaLoginModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 hidden z-50">
+    <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full">
+      <h2 class="font-bold text-lg mb-4">Login Desa / Peran</h2>
+      <div>
+        <label for="loginDesaSelect" class="block text-sm font-medium text-gray-700">Pilih Desa / Peran</label>
+        <select id="loginDesaSelect"
+                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500">
+          <option value="">Pilih</option>
+          <!-- Opsi akan diisi secara dinamis oleh JavaScript -->
+        </select>
+      </div>
+      <div class="mt-4">
+        <label for="desaPassword" class="block text-sm font-medium text-gray-700">Password</label>
+        <input type="password" id="desaPassword" placeholder="Password"
+               class="mt-1 w-full border p-2 mb-4 rounded">
+      </div>
+      <button id="btnDesaLogin" class="w-full bg-blue-600 text-white p-2 rounded">Login</button>
+    </div>
+  </div>
+
+  <!-- ====== Modal Tambah Data HB0 Baru ====== -->
+  <div id="newDataModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 hidden z-50">
+    <div class="bg-white p-6 rounded-xl shadow-lg max-w-md w-full overflow-y-auto max-h-[90vh]">
+      <h2 class="font-bold text-lg mb-4">Tambah Data Imunisasi HB0 Baru</h2>
+      <form id="newDataForm" class="space-y-3">
+        <div>
+          <label for="namaBayi" class="block text-sm font-medium text-gray-700">Nama Bayi</label>
+          <input type="text" id="namaBayi" required
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+        </div>
+        <div>
+          <label for="nikIbu" class="block text-sm font-medium text-gray-700">NIK Ibu</label>
+          <input type="text" id="nikIbu" required inputmode="numeric" pattern="[0-9]*" maxlength="16"
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <span id="nikIbuWarning" class="text-xs text-red-500 mt-1 hidden">NIK harus 16 digit angka.</span>
+        </div>
+        <div>
+          <label for="namaIbu" class="block text-sm font-medium text-gray-700">Nama Ibu</label>
+          <input type="text" id="namaIbu" required
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+        </div>
+        <div>
+          <label for="tanggalLahir" class="block text-sm font-medium text-gray-700">Tanggal Lahir Bayi</label>
+          <input type="date" id="tanggalLahir" required
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+        </div>
+        <div>
+          <label for="tanggalImunisasi" class="block text-sm font-medium text-gray-700">Tanggal Imunisasi</label>
+          <input type="date" id="tanggalImunisasi" required
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+        </div>
+        <div>
+          <label for="tempatMelahirkan" class="block text-sm font-medium text-gray-700">Tempat Melahirkan</label>
+          <select id="tempatMelahirkan"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+            <option value="">Pilih</option>
+            <option value="Rumah Sakit">Rumah Sakit</option>
+            <option value="Puskesmas">Puskesmas</option>
+            <option value="Klinik">Klinik</option>
+            <option value="Rumah Bersalin">Rumah Bersalin</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label for="desaKelurahan" class="block text-sm font-medium text-gray-700">Desa/Kelurahan</label>
+          <select id="desaKelurahan" required
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+            <option value="">Pilih</option>
+            <!-- Opsi akan diisi secara dinamis oleh JavaScript -->
+          </select>
+        </div>
+        <div>
+          <label for="posyandu" class="block text-sm font-medium text-gray-700">Posyandu</label>
+          <select id="posyandu"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+            <option value="">Pilih</option>
+            <!-- Opsi akan diisi secara dinamis oleh JavaScript -->
+          </select>
+        </div>
+        <div>
+          <label for="alamat" class="block text-sm font-medium text-gray-700">Alamat</label>
+          <textarea id="alamat" rows="2"
+                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500"></textarea>
+        </div>
+        <div>
+          <label for="noHp" class="block text-sm font-medium text-gray-700">No HP</label>
+          <input type="tel" id="noHp" placeholder="e.g., 081234567890"
+                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <span id="noHpWarning" class="text-xs text-red-500 mt-1 hidden">Nomor HP harus dimulai dengan '08' dan 9-15 digit.</span>
+        </div>
+        <div>
+          <label for="jenisKelamin" class="block text-sm font-medium text-gray-700">Jenis Kelamin</label>
+          <select id="jenisKelamin"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+            <option value="">Pilih</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label for="imunisasiHb0" class="block text-sm font-medium text-gray-700">Status Imunisasi HB0</label>
+          <select id="imunisasiHb0"
+                  class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+            <option value="">Pilih</option>
+            <option value="<24 jam">&lt;24 jam</option> <!-- Nilai baru -->
+            <option value=">24 jam">&gt;24 jam</option> <!-- Nilai baru -->
+            <option value="belum">Belum</option> <!-- Nilai baru -->
+          </select>
+        </div>
+        <div>
+          <label for="catatan" class="block text-sm font-medium text-gray-700">Catatan</label>
+          <textarea id="catatan" rows="3"
+                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500"></textarea>
+        </div>
+        <div class="flex justify-end space-x-3 mt-6">
+          <button type="button" id="btnCancelNewData" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md shadow-sm">Batal</button>
+          <button type="submit" id="btnSaveNewData" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md shadow-sm">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====== Modal Detail Data HB0 ====== -->
+  <div id="detailModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[95vh] overflow-hidden">
+      <div class="bg-gradient-to-r from-green-600 to-green-700 text-white p-4 flex justify-between items-center">
+        <div class="flex items-center">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+          <h2 class="font-bold text-lg">Detail Data Imunisasi HB0</h2>
+        </div>
+        <button id="btnCloseDetailModal" class="text-white hover:text-green-200 text-xl leading-none p-1 rounded-full hover:bg-green-600 transition-colors">&times;</button>
+      </div>
+      
+      <div class="p-4 overflow-y-auto max-h-[70vh]">
+        <div id="detailContent" class="space-y-3">
+          <!-- Detail data akan dimuat di sini oleh JavaScript -->
+        </div>
+      </div>
+      
+      <div class="bg-gray-50 px-4 py-3 border-t border-gray-200">
+        <div class="flex gap-2 justify-end">
+          <button id="btnEditData" class="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg shadow-sm transition-colors text-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            Edit
+          </button>
+          <button id="btnDeleteData" class="flex items-center justify-center bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg shadow-sm transition-colors text-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal Structure -->
+  <div id="customAlertDialog" class="custom-alert-modal hidden">
+    <div class="custom-alert-content">
+      <h3 class="font-bold text-lg mb-2" id="customAlertTitle">Peringatan!</h3>
+      <p class="mb-4" id="customAlertMessage"></p>
+      <button id="customAlertOkButton" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-sm">OK</button>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal Structure (New) -->
+  <div id="confirmationDialog" class="custom-alert-modal hidden">
+    <div class="custom-alert-content">
+      <h3 class="font-bold text-lg mb-2" id="confirmationTitle">Konfirmasi</h3>
+      <p class="mb-4" id="confirmationMessage"></p>
+      <div class="flex justify-center space-x-3">
+        <button id="confirmYesButton" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md shadow-sm">Ya</button>
+        <button id="confirmNoButton" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-md shadow-sm">Tidak</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Konten Aplikasi HB0 (Main View) ====== -->
+  <div id="hb0ListView" class="p-3 sm:p-4 max-w-4xl mx-auto hidden">
+    <div class="text-center mb-6">
+      <h1 class="font-bold text-xl sm:text-2xl text-green-800 mb-2">
+        Register Imunisasi HB0
+      </h1>
+      <p class="text-sm text-gray-600">Sistem Pencatatan dan Pelaporan Imunisasi Hepatitis B Dosis 0</p>
+    </div>
+
+    <!-- Filter -->
+    <div class="mb-6">
+      <div class="relative">
+        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <input type="text" id="hb0NameNikFilter" placeholder="Cari Nama Bayi atau NIK Ibu..."
+               class="block w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl
+                      text-gray-700 focus:outline-none focus:ring-2
+                      focus:ring-green-500 focus:border-transparent shadow-sm">
+      </div>
+    </div>
+
+    <!-- Panel Admin (Hidden by default, hanya terlihat oleh Admin) -->
+    <div id="adminPanel" class="bg-gradient-to-r from-yellow-50 to-orange-50 border-l-4 border-yellow-500 text-yellow-800 p-4 mb-6 rounded-lg shadow-sm hidden">
+      <div class="flex items-center">
+        <svg class="w-6 h-6 mr-3 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+        </svg>
+        <div>
+          <p class="font-bold text-lg">Panel Admin</p>
+          <p class="text-sm">Anda memiliki akses penuh. Fitur admin seperti pengaturan dan kelola pengguna dapat diakses di sini.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- List Data -->
+    <div id="hb0DataList" class="grid grid-cols-1 gap-3 sm:gap-4">
+      <div class="text-center py-8" id="hb0LoadingMessage">
+        <div class="inline-flex items-center px-4 py-2 bg-white rounded-lg shadow-sm border">
+          <span class="loading-spinner"></span>
+          <span class="text-gray-600 ml-2">Memuat data...</span>
+        </div>
+      </div>
+    </div>
+
+                <!-- Pagination Controls -->
+            <div id="paginationControls" class="flex justify-start items-center space-x-1 mt-4">
+      <button id="prevPageBtn" class="pagination-button bg-gray-300 hover:bg-gray-400 text-gray-800 px-2 py-1 rounded shadow-sm transition-colors flex items-center font-bold text-sm" disabled>
+        &lt;&lt;
+      </button>
+      <div id="pageNumbers" class="flex justify-center space-x-0.5">
+        <!-- Page number buttons will be dynamically generated here -->
+      </div>
+      <button id="nextPageBtn" class="pagination-button bg-gray-300 hover:bg-gray-400 text-gray-800 px-2 py-1 rounded shadow-sm transition-colors flex items-center font-bold text-sm" disabled>
+        &gt;&gt;
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <div id="addFab" class="fab">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+    </svg>
+  </div>
+
+  <!-- ====== Halaman Laporan Rekapitulasi ====== -->
+  <div id="reportView" class="p-4 max-w-5xl mx-auto hidden">
+    <h1 class="font-bold text-2xl text-center text-green-800 mb-6">
+      Laporan Rekapitulasi Imunisasi HB0
+    </h1>
+
+    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-6 items-center">
+      <!-- Month filter for Admin/Puskesmas only -->
+      <div id="reportMonthFilterContainer" class="w-full sm:w-auto hidden">
+        <label for="reportMonthFilter" class="block text-sm font-medium text-gray-700 mb-1">Bulan:</label>
+        <select id="reportMonthFilter" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <option value="all">Semua Bulan</option>
+          <!-- Opsi bulan akan diisi JS -->
+        </select>
+      </div>
+      <div class="w-full sm:w-auto">
+        <label for="reportYearFilter" class="block text-sm font-medium text-gray-700 mb-1">Tahun:</label>
+        <select id="reportYearFilter" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <!-- Opsi tahun akan diisi JS -->
+        </select>
+      </div>
+      <!-- Dropdown Desa/Kelurahan untuk Admin/Puskesmas (Hidden by default, will now be always hidden) -->
+      <div id="reportDesaFilterContainer" class="w-full sm:w-auto hidden">
+        <!-- This container is now permanently hidden as per user request -->
+      </div>
+    </div>
+
+    <div class="flex justify-end mb-4">
+      <button id="downloadRekapitulasiCsv" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-sm flex items-center">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        Download CSV Rekapitulasi
+      </button>
+    </div>
+
+    <div id="reportContent" class="report-table-container">
+      <p class="text-center text-gray-500" id="reportLoadingMessage">
+        <span class="loading-spinner"></span> Memuat laporan...
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== Halaman Laporan Individu ====== -->
+  <div id="individualReportView" class="p-4 max-w-5xl mx-auto hidden">
+    <h1 class="font-bold text-2xl text-center text-green-800 mb-6">
+      Laporan Individu Imunisasi HB0
+    </h1>
+
+    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-6 items-center">
+      <!-- Month filter for Individual Report -->
+      <div id="individualReportMonthFilterContainer" class="w-full sm:w-auto">
+        <label for="individualReportMonthFilter" class="block text-sm font-medium text-gray-700 mb-1">Bulan:</label>
+        <select id="individualReportMonthFilter" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <option value="all">Semua Bulan</option>
+          <!-- Opsi bulan akan diisi JS -->
+        </select>
+      </div>
+      <div class="w-full sm:w-auto">
+        <label for="individualReportYearFilter" class="block text-sm font-medium text-gray-700 mb-1">Tahun:</label>
+        <select id="individualReportYearFilter" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <!-- Opsi tahun akan diisi JS -->
+        </select>
+      </div>
+      <!-- Dropdown Desa/Kelurahan for Admin/Puskesmas only -->
+      <div id="individualReportDesaFilterContainer" class="w-full sm:w-auto hidden">
+        <label for="individualReportDesaFilter" class="block text-sm font-medium text-gray-700 mb-1">Desa/Kelurahan:</label>
+        <select id="individualReportDesaFilter" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+          <option value="all">Semua Desa/Kelurahan</option>
+          <!-- Opsi desa akan diisi JS -->
+        </select>
+      </div>
+    </div>
+
+    <div class="flex justify-end mb-4">
+      <button id="downloadIndividualCsv" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md shadow-sm flex items-center">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        Download CSV Individu
+      </button>
+    </div>
+
+    <div id="individualReportContent">
+        <p class="text-center text-gray-500">Pilih filter di atas dan klik "Download CSV Individu" untuk membuat laporan.</p>
+    </div>
+  </div>
+
+  <!-- ====== Script Firebase & App ====== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getFirestore, collection, getDocs as _getDocs, query, where, addDoc as _addDoc, doc, updateDoc as _updateDoc, deleteDoc as _deleteDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+// ==== Offline Queue + Smart Firestore Wrappers (hb0) ====
+const LS_QUEUE = "offlineHB0Queue";
+const LS_CACHE = "hb0CachedRows";
+
+function readQueue(){ try { return JSON.parse(localStorage.getItem(LS_QUEUE) || "[]"); } catch { return []; } }
+function writeQueue(arr){ localStorage.setItem(LS_QUEUE, JSON.stringify(arr)); }
+function readCache(){ try { return JSON.parse(localStorage.getItem(LS_CACHE) || "[]"); } catch { return []; } }
+function writeCache(arr){ localStorage.setItem(LS_CACHE, JSON.stringify(arr)); }
+
+function makeTempId(){ return "temp_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8); }
+
+async function addDocSmart(colRef, payload){
+  if (navigator.onLine){
+    return await _addDoc(colRef, payload);
+  } else {
+    const tempId = makeTempId();
+    const q = readQueue();
+    q.push({ op:"create", payload:{...payload, __local:true}, tempId, ts: Date.now() });
+    writeQueue(q);
+    showToast("info","Data disimpan sementara di perangkat");
+    return { id: tempId };
+  }
+}
+
+async function updateDocSmart(docRef, payload){
+  if (navigator.onLine){
+    return await _updateDoc(docRef, payload);
+  } else {
+    let id = null;
+    try { id = docRef.id || docRef._key?.path?.segments?.slice(-1)[0]; } catch(e){}
+    const q = readQueue();
+    q.push({ op:"update", id, payload:{...payload, __local:true}, ts: Date.now() });
+    writeQueue(q);
+    showToast("info","Perubahan disimpan sementara di perangkat");
+    return true;
+  }
+}
+
+async function deleteDocSmart(docRef){
+  if (navigator.onLine){
+    return await _deleteDoc(docRef);
+  } else {
+    let id = null;
+    try { id = docRef.id || docRef._key?.path?.segments?.slice(-1)[0]; } catch(e){}
+    const q = readQueue();
+    q.push({ op:"delete", id, ts: Date.now() });
+    writeQueue(q);
+    showToast("info","Perubahan disimpan sementara di perangkat");
+    return true;
+  }
+}
+
+function fakeSnapshotFromLocal(){
+  let rows = readCache().slice();
+  const q = readQueue();
+  
+  // Log untuk debugging
+  console.log("Cache data sebelum pemrosesan antrian:", rows.length, "item");
+  console.log("Antrian offline:", q.length, "operasi");
+  
+  for (const it of q){
+    if (it.op === "create"){
+      const id = it.tempId || makeTempId();
+      rows.push({ ...it.payload, __local:true, id });
+      console.log(`Menambahkan item baru dari antrian dengan id: ${id}`);
+    } else if (it.op === "update"){
+      const idx = rows.findIndex(r => r.id === it.id);
+      if (idx >= 0) {
+        rows[idx] = { ...rows[idx], ...it.payload, __local:true };
+        console.log(`Memperbarui item dari antrian dengan id: ${it.id}`);
+      }
+    } else if (it.op === "delete"){
+      rows = rows.filter(r => r.id !== it.id);
+      console.log(`Menghapus item dari antrian dengan id: ${it.id}`);
+    }
+  }
+  return {
+    forEach(cb){
+      for (const row of rows){
+        cb({ id: row.id, data: () => { const {id, ...rest} = row; return rest; } });
+      }
+    },
+    docs: rows.map(r => ({ id: r.id, data: () => { const {id, ...rest} = row; return rest; } }))
+  };
+}
+
+async function getDocsSmart(queryRef){
+  if (navigator.onLine){
+    const snap = await _getDocs(queryRef);
+    const buf = [];
+    snap.forEach(d => { buf.push({ id: d.id, ...d.data() }); });
+    writeCache(buf);
+    return snap;
+  } else {
+    return fakeSnapshotFromLocal();
+  }
+}
+
+async function syncOfflineQueue(db) {
+  const q = readQueue();
+  if (!navigator.onLine || q.length === 0) return;
+
+  for (const it of q) {
+    try {
+      const { __local, pending, ...cleanPayload } = it.payload;
+      console.log("Syncing op:", it.op, "ID:", it.id, "Payload:", cleanPayload);
+
+      if (it.op === "create") {
+        await _addDoc(collection(db, "hb0"), { ...cleanPayload });
+      } else if (it.op === "update") {
+        if (it.id) await _updateDoc(doc(db, "hb0", it.id), { ...cleanPayload });
+      } else if (it.op === "delete") {
+        if (it.id) await _deleteDoc(doc(db, "hb0", it.id));
+      }
+    } catch (e) {
+      console.error("[hb0] sync error:", e);
+      showToast("error", "Sinkronisasi gagal, akan dicoba lagi nanti");
+      return;
+    }
+  }
+
+  // Hapus antrian offline setelah berhasil sinkronisasi
+  localStorage.removeItem(LS_QUEUE);
+  
+  // Perbarui cache lokal untuk menghapus flag __local dan pending
+  const cachedData = readCache();
+  if (cachedData && cachedData.length > 0) {
+    const updatedCache = cachedData.map(item => {
+      // Hapus flag __local dan pending dari semua item di cache
+      // Karena semua data dalam antrian sudah berhasil disinkronkan
+      if (item.__local || item.pending) {
+        console.log("Menghapus flag sinkronisasi dari item:", item.id);
+        const { __local, pending, ...cleanItem } = item;
+        return cleanItem;
+      }
+      return item;
+    });
+    writeCache(updatedCache);
+  }
+  
+  showToast("success", "Data berhasil disinkronkan ke server");
+
+  try {
+    if (typeof loadAndRenderHb0Data === "function") {
+      await loadAndRenderHb0Data();
+    }
+  } catch (err) {
+    console.warn("Gagal refresh data setelah sync:", err);
+  }
+}
+
+
+
+// Jalankan sync otomatis saat online kembali
+window.addEventListener("online", async () => {
+  try {
+    if (typeof db !== "undefined") await syncOfflineQueue(db);
+  } catch (e) {
+    console.warn("sync skip:", e);
+  }
+});
+
+
+// ==== Toast Notification Utility ====
+function showToast(type, message) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const toast = document.createElement("div");
+  toast.className = "toast " + type;
+  toast.innerText = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 4000);
+}
+// ==== End Toast Notification ====
+
+// Attach offline/online event to show toast
+window.addEventListener("offline", () => {
+  showToast("warning", "Anda offline, data baru akan disimpan sementara.");
+});
+window.addEventListener("online", () => {
+  showToast("info", "Kembali online, sinkronisasi akan dijalankan.");
+});
+
+// ==== End Offline Queue Layer ====
+
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    // Konfigurasi Firebase Anda
+    const firebaseConfig = {
+      apiKey: "AIzaSyCN2Whqu5zGG1s0h5ZIb0kUlonPbISzuAg",
+      authDomain: "sitta-c02cf.firebaseapp.com",
+      projectId: "sitta-c02cf",
+      storageBucket: "sitta-c02cf.firebasestorage.app",
+      messagingSenderId: "992999217761",
+      appId: "1:992999217761:web:b457ef93ff2b3b7613e820"
+    };
+
+    // Inisialisasi Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app); // Dapatkan instance auth
+
+    // Aktifkan dukungan offline untuk Firestore
+    // Variabel state untuk menyimpan semua data HB0 dan pagination
+    let hb0AllData = [];
+    let filteredHb0Data = []; // Data yang sudah difilter sebelum paginasi
+    let itemsPerPage = 10;
+    let currentPage = 1;
+    let currentEditingItemId = null; // Menyimpan ID dokumen yang sedang diedit
+    let currentDetailItem = null; // Menyimpan item yang sedang ditampilkan di modal detail
+    let currentReportAggregatedData = {}; // Menyimpan data agregat laporan rekapitulasi
+    
+    // Data statis untuk desa/kelurahan dan posyandu (nama desa sudah dibersihkan)
+    const dataDesaPosyandu = [
+      { desa: "Arawa", posyandu: ["Seruni 1", "Seruni 2", "Seruni 3"] },
+      { desa: "Bangkai", posyandu: ["Anggrek 3", "Anggrek 4", "Anggrek 1", "Anggrek 5"] },
+      { desa: "Batu Lappa", posyandu: ["Teratai 1", "Teratai 3", "Teratai 2"] },
+      { desa: "Buae", posyandu: ["Cempaka 3", "Cempaka 4", "Cempaka 1", "Cempaka 2"] },
+      { desa: "Carawali", posyandu: ["Bonsai 1"] },
+      { desa: "Ciro-Ciroe", posyandu: ["Kamboja 1", "Kamboja 2"] },
+      { desa: "Lainungan", posyandu: ["Melati 1", "Melati 2"] },
+      { desa: "Lawawoi", posyandu: ["Asoka 1", "Asoka 4", "Asoka 2"] },
+      { desa: "Mattirotasi", posyandu: ["Dahlia 1", "Dahlia 2", "Dahlia 3"] },
+      { desa: "Uluale", posyandu: ["Mawar 1", "Mawar 2", "Mawar 3"] },
+      { desa: "Luar Wilayah", posyandu: [] } 
+    ];
+
+    const namaBulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    
+    // Fungsi untuk mengkapitalisasi huruf pertama dari setiap kata
+    function capitalizeWords(str) {
+      if (!str) return '';
+      return str.split(' ').map(word => {
+        if (word.length === 0) return '';
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }).join(' ');
+    }
+
+
+    // ===== Fungsi untuk Merender (Menampilkan) List Data HB0 dengan Paginasi =====
+    function renderHb0List(listToRender, page = currentPage) {
+  const listEl = document.getElementById("hb0DataList");
+  const loadingEl = document.getElementById("hb0LoadingMessage");
+
+  if (loadingEl) loadingEl.textContent = "";
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  if (!listToRender || listToRender.length === 0) {
+    listEl.innerHTML = `
+      <div class="text-center py-8">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p class="text-gray-500 text-lg">Belum ada data HB0 yang tersedia untuk peran ini.</p>
+      </div>`;
+    updatePaginationControls(0);
+    return;
+  }
+
+  // Hitung indeks awal dan akhir untuk halaman saat ini
+  const startIndex = (page - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedList = listToRender.slice(startIndex, endIndex);
+
+  paginatedList.forEach((item) => {
+    const div = document.createElement("div");
+
+    // === Status sinkronisasi ===
+    // Perbaikan logika: hanya tampilkan badge jika data belum disinkronkan
+    // Jika item.__local atau item.pending bernilai true, maka data belum disinkronkan
+    const needsSync = (item.__local === true || item.pending === true);
+    
+    // Log untuk debugging status sinkronisasi
+    if (needsSync) {
+      console.log(`Item ${item.id} menunggu sinkronisasi:`, { 
+        __local: item.__local, 
+        pending: item.pending 
+      });
+    }
+    
+    const statusBadgeHtml = needsSync
+      ? `<span class="badge-sync pending text-yellow-600 text-xs">Menunggu Sinkronisasi</span>` 
+      : '';
+
+    // Fungsi untuk menghitung umur
+    function calculateAge(birthDate) {
+      if (!birthDate) return "";
+      const birth = new Date(birthDate);
+      const now = new Date();
+      const diffTime = Math.abs(now - birth);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays < 30) return `${diffDays} hr`;
+      if (diffDays < 365) {
+        const months = Math.floor(diffDays / 30);
+        const remainingDays = diffDays % 30;
+        return `${months} bln ${remainingDays} hr`;
+      }
+      const years = Math.floor(diffDays / 365);
+      const remainingMonths = Math.floor((diffDays % 365) / 30);
+      return `${years} thn ${remainingMonths} bln`;
+    }
+
+    // Warna status imunisasi
+    let statusColor = "bg-red-500";
+    if (item.imunisasiHb0 === '<24 jam') {
+      statusColor = "bg-green-500";
+    } else if (item.imunisasiHb0 === '>24 jam') {
+      statusColor = "bg-yellow-500";
+    }
+
+    // Icon gender
+    const genderIcon = item.jenisKelamin === 'Laki-laki' 
+      ? '<span class="text-blue-500 font-bold">♂</span>' 
+      : '<span class="text-pink-500 font-bold">♀</span>';
+
+    // Umur bayi
+    const age = calculateAge(item.tanggalLahir);
+
+    // Format tanggal lahir
+    const tanggalLahir = item.tanggalLahir
+      ? new Date(item.tanggalLahir).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+      : "-";
+
+    div.className = "bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden flex";
+    div.innerHTML = `
+      <!-- Status color bar -->
+      <div class="${statusColor} w-1 flex-shrink-0"></div>
+
+      <!-- Content -->
+      <div class="flex-1 p-2.5">
+        <!-- Header: Nama, Gender, Umur, Status -->
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center space-x-1.5 min-w-0 flex-1">
+            ${genderIcon}
+            <h3 class="font-semibold text-gray-900 truncate text-sm">
+              ${item.namaBayi || "Nama Bayi Tidak Tersedia"}
+            </h3>
+            ${age ? `<span class="text-xs text-gray-500 whitespace-nowrap">(${age})</span>` : ''}
+          </div>
+          <span class="text-xs px-1.5 py-0.5 rounded-full ${
+            item.imunisasiHb0 === '<24 jam' ? 'bg-green-100 text-green-800' 
+            : item.imunisasiHb0 === '>24 jam' ? 'bg-yellow-100 text-yellow-800' 
+            : 'bg-red-100 text-red-800'
+          } whitespace-nowrap ml-1">
+            ${item.imunisasiHb0 || "Belum"}
+          </span>
+        </div>
+
+        <!-- Nama Ibu dan Alamat -->
+        <div class="flex items-center justify-between text-xs text-gray-600 mb-1.5">
+          <div class="flex items-center min-w-0 flex-1">
+            <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <span class="truncate">${item.namaIbu || "-"}</span>
+          </div>
+          <div class="text-right min-w-0 flex-1 ml-2">
+            <div class="truncate text-gray-500">${item.alamat || "-"}</div>
+          </div>
+        </div>
+
+        <!-- Footer: Tanggal Lahir + Posyandu -->
+        <div class="flex items-center justify-between text-xs text-gray-500">
+          <div class="flex items-center min-w-0">
+            <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span class="truncate">${tanggalLahir}</span>
+          </div>
+          <div class="text-right min-w-0 flex-1 ml-2">
+            <div class="truncate">${item.posyandu || "-"}</div>
+          </div>
+        </div>
+
+        <!-- Badge sinkronisasi di kanan bawah -->
+        <div class="flex justify-end mt-2">
+          ${statusBadgeHtml}
+        </div>
+      </div>
+    `;
+
+    // Klik kartu buka modal detail
+    div.addEventListener('click', () => showDetailModal(item));
+    listEl.appendChild(div);
+  });
+
+  // Update kontrol paginasi
+  updatePaginationControls(listToRender.length);
+}
+
+
+    // ===== Fungsi untuk Filter Data HB0 berdasarkan Nama Bayi atau NIK Ibu =====
+    function filterHb0List() {
+      const q = (document.getElementById("hb0NameNikFilter")?.value || "").toLowerCase();
+      // Jika query kosong, gunakan semua data
+      if (!q) {
+        filteredHb0Data = hb0AllData;
+      } else {
+        // Filter data berdasarkan nama bayi atau NIK ibu
+        filteredHb0Data = hb0AllData.filter(x =>
+          String(x.namaBayi || "").toLowerCase().includes(q) ||
+          String(x.nikIbu || "").toLowerCase().includes(q)
+        );
+      }
+      currentPage = 1; // Kembali ke halaman pertama setelah filter
+      renderHb0List(filteredHb0Data);
+    }
+
+    // ===== Fungsi Utama untuk Memuat dan Menampilkan Data HB0 Sesuai Role Pengguna =====
+    async function loadAndRenderHb0Data() {
+      const role = localStorage.getItem("role")?.toLowerCase(); 
+      const desaLogin = localStorage.getItem("desa");
+      let q;
+
+      const loadingEl = document.getElementById("hb0LoadingMessage");
+      if (loadingEl) {
+        loadingEl.innerHTML = `<span class="loading-spinner"></span> Memuat data...`;
+      }
+
+      try {
+        if (role === "admin" || role === "puskesmas") { 
+          q = collection(db, "hb0");
+          console.log(`[HB0] Peran: ${role}. Mengambil semua data dari koleksi 'hb0'.`);
+        } else if (role === "desa") {
+          if (!desaLogin) {
+            console.warn("[HB0] 'desaLogin' tidak ditemukan untuk peran 'desa'. Tidak ada data yang dimuat.");
+            hb0AllData = [];
+            filteredHb0Data = [];
+            renderHb0List([]);
+            if (loadingEl) loadingEl.textContent = "Data desa tidak dapat dimuat. Informasi desa tidak lengkap.";
+            document.getElementById("adminPanel")?.classList.add("hidden");
+            return;
+          }
+          q = query(collection(db, "hb0"), where("desaKelurahan", "==", desaLogin));
+          console.log(`[HB0] Peran: ${role}. Mengambil data untuk desa: ${desaLogin}.`);
+        } else if (role === "luar wilayah") { 
+          q = query(collection(db, "hb0"), where("desaKelurahan", "==", "Luar Wilayah"));
+          console.log(`[HB0] Peran: ${role}. Mengambil data khusus 'Luar Wilayah'.`);
+        } else {
+          console.warn("[HB0] Peran tidak dikenal atau tidak ada. Tidak ada data yang dimuat.");
+          hb0AllData = [];
+          filteredHb0Data = [];
+          renderHb0List([]);
+          if (loadingEl) loadingEl.textContent = "Tidak ada peran yang valid ditemukan atau data tidak tersedia.";
+          document.getElementById("adminPanel")?.classList.add("hidden");
+          return;
+        }
+
+        const snap = await getDocsSmart(q);
+        hb0AllData = []; // Reset data sebelum mengisi ulang
+        snap.forEach(doc => {
+          hb0AllData.push({ ...doc.data(), id: doc.id });
+        });
+
+        // ===================================================
+        // SORTING DATA: Urutkan data berdasarkan timestamp (terbaru di atas)
+        // Menggunakan 'timestamp' seperti di Firestore data yang diberikan user
+        hb0AllData.sort((a, b) => {
+          const dateA = new Date(a.timestamp); // Menggunakan timestamp
+          const dateB = new Date(b.timestamp); // Menggunakan timestamp
+
+          // Jika timestamp tidak valid, anggap sebagai -Infinity (akan diletakkan di akhir)
+          const timeA = isNaN(dateA.getTime()) ? -Infinity : dateA.getTime();
+          const timeB = isNaN(dateB.getTime()) ? -Infinity : dateB.getTime();
+
+          return timeB - timeA; // Urutan menurun (terbaru pertama)
+        });
+        // ===================================================
+
+        console.log(`[HB0] Peran: ${role} | Desa: ${desaLogin || '-'} | Jumlah dokumen: ${hb0AllData.length}`);
+        if (hb0AllData.length > 0) console.log("[HB0] Contoh data pertama:", hb0AllData[0]);
+
+        filteredHb0Data = hb0AllData; // Awalnya, data filter sama dengan semua data
+        currentPage = 1; // Reset ke halaman 1
+        renderHb0List(filteredHb0Data); // Render data yang sudah difilter (halaman pertama)
+
+        if (role === "admin") {
+          document.getElementById("adminPanel")?.classList.remove("hidden");
+        } else {
+          document.getElementById("adminPanel")?.classList.add("hidden");
+        }
+      } catch (error) {
+        console.error("Error saat memuat data HB0:", error);
+        if (loadingEl) loadingEl.textContent = "Gagal memuat data. Silakan coba lagi.";
+      }
+    }
+
+    // ===== Fungsi untuk memperbarui status online/offline di navbar =====
+    function updateNetworkStatus() {
+      const networkIndicator = document.getElementById("networkIndicator");
+      const networkText = document.getElementById("networkText");
+      if (navigator.onLine) {
+        networkIndicator.className = "w-2 h-2 rounded-full mr-1 bg-green-400";
+        networkText.textContent = "Online";
+      } else {
+        networkIndicator.className = "w-2 h-2 rounded-full mr-1 bg-red-400";
+        networkText.textContent = "Offline";
+      }
+    }
+
+    // ===== Fungsi untuk memperbarui informasi pengguna yang login di navbar =====
+    function updateUserInfo() {
+      const userEmail = document.getElementById("userEmail");
+      const userDesa = document.getElementById("userDesa");
+      const role = localStorage.getItem("role"); 
+      const desa = localStorage.getItem("desa"); 
+      const email = localStorage.getItem("registeredEmail");
+
+      // Update email
+      if (userEmail) {
+        userEmail.textContent = email || "";
+      }
+      
+      // Update desa info
+      if (userDesa) {
+        let desaText = "";
+        if (role && desa) {
+          let displayRole = role;
+          if (role === "admin") displayRole = "Admin";
+          else if (role === "puskesmas") displayRole = "Puskesmas";
+          else if (role === "desa") displayRole = "Desa";
+          else if (role === "luar wilayah") displayRole = "Luar Wilayah";
+          
+          desaText = `${displayRole} - ${desa}`;
+        } else if (!email) {
+          desaText = "Tamu";
+        }
+        userDesa.textContent = desaText;
+      }
+    }
+
+    // ===== Logika Paginasi =====
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageNumbersContainer = document.getElementById("pageNumbers");
+
+    // Fungsi untuk memperbarui kontrol paginasi
+    function updatePaginationControls(totalItems) {
+      const totalPages = Math.ceil(totalItems / itemsPerPage);
+      pageNumbersContainer.innerHTML = ""; // Bersihkan tombol halaman yang ada
+
+      if (totalPages <= 1) { // Sembunyikan kontrol jika hanya ada 1 halaman atau kurang
+        prevPageBtn.disabled = true;
+        nextPageBtn.disabled = true;
+        document.getElementById("paginationControls").classList.add("hidden");
+        return;
+      } else {
+        document.getElementById("paginationControls").classList.remove("hidden");
+      }
+
+      // Atur status tombol Sebelumnya/Berikutnya
+      prevPageBtn.disabled = currentPage === 1;
+      nextPageBtn.disabled = currentPage === totalPages;
+
+      // Logika untuk menampilkan tombol nomor halaman (misal: +/- 2 halaman dari current)
+      const maxPageButtons = 5; // Jumlah maksimal tombol halaman yang terlihat
+      let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
+
+      // Sesuaikan startPage jika endPage mencapai totalPages
+      if (endPage - startPage + 1 < maxPageButtons) {
+        startPage = Math.max(1, endPage - maxPageButtons + 1);
+      }
+
+      // Tambahkan tombol halaman pertama dan ellipsis jika perlu
+      if (startPage > 1) {
+        const firstBtn = createPageButton(1);
+        pageNumbersContainer.appendChild(firstBtn);
+        if (startPage > 2) {
+          const ellipsis = document.createElement("span");
+          ellipsis.textContent = "...";
+          ellipsis.className = "px-1 py-1 text-gray-600 text-sm";
+          pageNumbersContainer.appendChild(ellipsis);
+        }
+      }
+
+      // Tambahkan tombol untuk rentang halaman yang terlihat
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = createPageButton(i);
+        if (i === currentPage) {
+          pageBtn.classList.add("active");
+        }
+        pageNumbersContainer.appendChild(pageBtn);
+      }
+
+      // Tambahkan ellipsis dan tombol halaman terakhir jika perlu
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          const ellipsis = document.createElement("span");
+          ellipsis.textContent = "...";
+          ellipsis.className = "px-1 py-1 text-gray-600 text-sm";
+          pageNumbersContainer.appendChild(ellipsis);
+        }
+        const lastBtn = createPageButton(totalPages);
+        pageNumbersContainer.appendChild(lastBtn);
+      }
+    }
+
+    // Fungsi pembantu untuk membuat tombol halaman
+    function createPageButton(pageNumber) {
+      const button = document.createElement("button");
+      button.textContent = pageNumber;
+      button.className = "pagination-button bg-gray-100 hover:bg-gray-200 text-gray-800 px-2 py-1 rounded shadow-sm transition-colors text-sm";
+      button.addEventListener("click", () => {
+        goToPage(pageNumber);
+      });
+      return button;
+    }
+
+    // Fungsi untuk mengubah halaman
+    function goToPage(pageNumber) {
+      if (pageNumber >= 1 && pageNumber <= Math.ceil(filteredHb0Data.length / itemsPerPage)) {
+        currentPage = pageNumber;
+        renderHb0List(filteredHb0Data, currentPage);
+        // updatePaginationControls(filteredHb0Data.length); // Dipanggil di dalam renderHb0List
+      }
+    }
+
+    // Event listener untuk tombol "Sebelumnya"
+    prevPageBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    });
+
+    // Event listener untuk tombol "Berikutnya"
+    nextPageBtn.addEventListener("click", () => {
+      if (currentPage < Math.ceil(filteredHb0Data.length / itemsPerPage)) {
+        goToPage(currentPage + 1);
+      }
+    });
+
+
+    // ===== Logika Registrasi dan Login =====
+    const loginDesaSelect = document.getElementById("loginDesaSelect");
+
+    // Fungsi untuk menghasilkan opsi desa/peran untuk dropdown login
+    function getLoginDesaOptions() {
+      const options = [];
+      dataDesaPosyandu.forEach(item => {
+        options.push({
+          value: item.desa,
+          text: item.desa
+        });
+      });
+
+      options.push({ value: "Admin", text: "Admin" });
+      options.push({ value: "Puskesmas", text: "Puskesmas" });
+
+      options.sort((a, b) => a.text.localeCompare(b.text));
+      return options;
+    }
+
+    // Fungsi untuk mengisi dropdown desa/peran di modal login
+    function populateLoginDesaDropdown() {
+      loginDesaSelect.innerHTML = '<option value="">Pilih Desa / Peran</option>';
+      getLoginDesaOptions().forEach(optionData => {
+        const option = document.createElement("option");
+        option.value = optionData.value;
+        option.textContent = optionData.text;
+        loginDesaSelect.appendChild(option);
+      });
+    }
+
+
+    // Event listener untuk tombol "Daftar" di modal registrasi email
+    document.getElementById("btnRegister").addEventListener("click", () => {
+      const email = document.getElementById("registerEmail").value;
+      if (!email) {
+        showCustomAlert("Email wajib diisi!");
+        return;
+      }
+      localStorage.setItem("registeredEmail", email);
+      document.getElementById("registerModal").classList.add("hidden");
+      document.getElementById("desaLoginModal").classList.remove("hidden");
+      populateLoginDesaDropdown();
+      updateUserInfo();
+    });
+
+    // Event listener untuk tombol "Login" di modal login desa
+    document.getElementById("btnDesaLogin").addEventListener("click", async () => {
+      const selectedLoginValue = loginDesaSelect.value;
+      const password = document.getElementById("desaPassword").value;
+
+      if (!selectedLoginValue) {
+        showCustomAlert("Harap pilih desa atau peran untuk login.", "Validasi Login");
+        return;
+      }
+
+      const snap = await getDocsSmart(query(
+        collection(db, "desaUsers"),
+        where("desa", "==", selectedLoginValue),
+        where("password", "==", password)
+      ));
+
+      if (snap.empty) {
+        showCustomAlert("Login gagal! Periksa desa/peran & password.", "Login Gagal");
+        return;
+      }
+
+      const userData = snap.docs[0].data();
+      localStorage.setItem("role", userData.role.toLowerCase());
+      localStorage.setItem("desa", userData.desa);
+
+      document.getElementById("desaLoginModal").classList.add("hidden");
+      document.getElementById("hb0ListView").classList.remove("hidden");
+      updateUserInfo();
+      loadAndRenderHb0Data();
+    });
+
+    // Event listener untuk tombol "Logout"
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      localStorage.removeItem("registeredEmail");
+      localStorage.removeItem("role");
+      localStorage.removeItem("desa");
+      location.reload();
+    });
+
+    // ===== Logika Tambah Data Baru =====
+    const newDataModal = document.getElementById("newDataModal");
+    const addFab = document.getElementById("addFab");
+    const btnCancelNewData = document.getElementById("btnCancelNewData");
+    const newDataForm = document.getElementById("newDataForm");
+    const desaKelurahanSelect = document.getElementById("desaKelurahan");
+    const posyanduSelect = document.getElementById("posyandu");
+    const nikIbuInput = document.getElementById("nikIbu");
+    const noHpInput = document.getElementById("noHp");
+    const nikIbuWarning = document.getElementById("nikIbuWarning");
+    const noHpWarning = document.getElementById("noHpWarning");
+
+    // Fungsi untuk mengisi dropdown desa/kelurahan di modal tambah data
+    // Parameter selectedValue akan digunakan untuk memilih opsi secara default saat mode edit
+    function populateNewDataDesaKelurahanDropdown(selectedValue = '') {
+      desaKelurahanSelect.innerHTML = '<option value="">Pilih</option>';
+      const role = localStorage.getItem("role")?.toLowerCase();
+      const desaLogin = localStorage.getItem("desa");
+
+      const uniqueDesa = [...new Set(dataDesaPosyandu.map(item => item.desa))];
+
+      uniqueDesa.sort().forEach(desa => {
+        const option = document.createElement("option");
+        option.value = desa;
+        option.textContent = desa;
+
+        // Logika untuk memilih opsi:
+        // 1. Jika selectedValue disediakan (mode edit) dan cocok dengan desa saat ini
+        // 2. Jika selectedValue tidak disediakan (mode tambah baru) DAN peran adalah 'desa' atau 'luar wilayah' DAN desaLogin cocok
+        if (selectedValue && desa === selectedValue) {
+            option.selected = true;
+        } else if (!selectedValue && (role === "desa" || role === "luar wilayah") && desa === desaLogin) {
+            option.selected = true;
+        }
+
+        desaKelurahanSelect.appendChild(option);
+      });
+
+      // Atur readOnly jika peran adalah desa atau luar wilayah
+      if (role === "desa" || role === "luar wilayah") {
+          desaKelurahanSelect.readOnly = true;
+          desaKelurahanSelect.classList.add("bg-gray-100");
+          // Pastikan nilai terpilih sesuai dengan desaLogin jika readOnly dan belum ada selectedValue dari edit
+          if (!selectedValue && desaLogin) { // Hanya set jika tidak dalam mode edit
+              desaKelurahanSelect.value = desaLogin;
+          }
+      } else {
+          desaKelurahanSelect.readOnly = false;
+          desaKelurahanSelect.classList.remove("bg-gray-100");
+      }
+    }
+
+    // Fungsi untuk mengisi dropdown posyandu berdasarkan pilihan desa
+    function populatePosyanduDropdown(selectedDesa) {
+      posyanduSelect.innerHTML = '<option value="">Pilih</option>';
+      const desaData = dataDesaPosyandu.find(item => item.desa === selectedDesa); 
+      
+      if (desaData && desaData.posyandu.length > 0) {
+        posyanduSelect.disabled = false;
+        posyanduSelect.classList.remove("bg-gray-100");
+        desaData.posyandu.sort().forEach(posyandu => {
+          const option = document.createElement("option");
+          option.value = posyandu;
+          option.textContent = posyandu;
+          posyanduSelect.appendChild(option);
+        });
+      } else {
+        posyanduSelect.disabled = true;
+        posyanduSelect.classList.add("bg-gray-100");
+      }
+    }
+
+    // Event listener untuk perubahan dropdown desa/kelurahan di modal tambah data
+    desaKelurahanSelect.addEventListener("change", (event) => {
+      populatePosyanduDropdown(event.target.value);
+    });
+
+    // Fungsi validasi NIK Ibu
+    function validateNik() {
+        const nik = nikIbuInput.value;
+        if (nik.length === 0) {
+            nikIbuWarning.textContent = "NIK wajib diisi.";
+            nikIbuWarning.classList.remove("hidden");
+            nikIbuInput.classList.add("border-red-500");
+            nikIbuInput.classList.remove("border-gray-300");
+            return false;
+        } else if (!/^\d{16}$/.test(nik)) {
+            nikIbuWarning.textContent = "NIK harus 16 digit angka.";
+            nikIbuWarning.classList.remove("hidden");
+            nikIbuInput.classList.add("border-red-500");
+            nikIbuInput.classList.remove("border-gray-300");
+            return false;
+        } else {
+            nikIbuWarning.textContent = "";
+            nikIbuWarning.classList.add("hidden");
+            nikIbuInput.classList.remove("border-red-500");
+            nikIbuInput.classList.add("border-gray-300");
+            return true;
+        }
+    }
+
+    // Fungsi validasi No HP
+    function validateNoHp() {
+        const noHp = noHpInput.value;
+        if (noHp.length === 0) {
+            noHpWarning.textContent = "";
+            noHpWarning.classList.add("hidden");
+            noHpInput.classList.remove("border-red-500");
+            noHpInput.classList.add("border-gray-300");
+            return true;
+        } else if (!/^08\d{7,13}$/.test(noHp)) {
+            noHpWarning.textContent = "Nomor HP harus dimulai dengan '08' dan 9-15 digit.";
+            noHpWarning.classList.remove("hidden");
+            noHpInput.classList.add("border-red-500");
+            noHpInput.classList.remove("border-gray-300");
+            return false;
+        } else {
+            noHpWarning.textContent = "";
+            noHpWarning.classList.add("hidden");
+            noHpInput.classList.remove("border-red-500");
+            noHpInput.classList.add("border-gray-300");
+            return true;
+        }
+    }
+
+    // Attach real-time validation to input fields
+    nikIbuInput.addEventListener("input", validateNik);
+    noHpInput.addEventListener("input", validateNoHp);
+
+
+    // Buka modal saat FAB diklik
+    if (addFab) {
+      addFab.addEventListener("click", () => {
+        const role = localStorage.getItem("role")?.toLowerCase(); 
+        if (role === "admin" || role === "desa" || role === "puskesmas" || role === "luar wilayah") {
+          newDataModal.classList.remove("hidden");
+          resetNewDataFormAndModal(); // Reset form state dan panggil populateNewDataDesaKelurahanDropdown tanpa parameter
+          // Populate Posyandu dropdown berdasarkan nilai default desa (jika ada)
+          populatePosyanduDropdown(desaKelurahanSelect.value); 
+        } else {
+          showCustomAlert("Anda tidak memiliki izin untuk menambahkan data baru.");
+        }
+      });
+    }
+
+    // Tutup modal saat tombol Batal diklik
+    if (btnCancelNewData) {
+      btnCancelNewData.addEventListener("click", () => {
+        newDataModal.classList.add("hidden");
+        resetNewDataFormAndModal();
+      });
+    }
+
+    // Tangani submit form untuk menyimpan data baru
+    if (newDataForm) {
+      newDataForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const isNikValid = validateNik();
+        const isNoHpValid = validateNoHp();
+
+        const namaBayi = document.getElementById("namaBayi").value;
+        const nikIbu = document.getElementById("nikIbu").value;
+        const namaIbu = document.getElementById("namaIbu").value;
+        const tanggalLahir = document.getElementById("tanggalLahir").value;
+        const tanggalImunisasi = document.getElementById("tanggalImunisasi").value;
+        const tempatMelahirkan = document.getElementById("tempatMelahirkan").value;
+        const posyandu = document.getElementById("posyandu").value;
+        const desaKelurahan = document.getElementById("desaKelurahan").value;
+        const alamat = document.getElementById("alamat").value;
+        const noHp = document.getElementById("noHp").value;
+        const jenisKelamin = document.getElementById("jenisKelamin").value;
+        const imunisasiHb0 = document.getElementById("imunisasiHb0").value;
+        const catatan = document.getElementById("catatan").value;
+
+        if (!namaBayi || !nikIbu || !namaIbu || !tanggalLahir || !tanggalImunisasi || !desaKelurahan || !tempatMelahirkan || !isNikValid || !isNoHpValid) {
+          showCustomAlert("Harap lengkapi semua bidang wajib diisi dan perbaiki kesalahan validasi yang ditandai.", "Validasi Gagal");
+          return;
+        }
+        
+        const dataToSave = {
+          namaBayi,
+          nikIbu,
+          namaIbu,
+          tanggalLahir,
+          tanggalImunisasi,
+          tempatMelahirkan: tempatMelahirkan || "-",
+          posyandu: posyandu || "-",
+          desaKelurahan,
+          alamat: alamat || "-",
+          noHp: noHp || "-",
+          jenisKelamin: jenisKelamin || "-",
+          imunisasiHb0: imunisasiHb0 || "-",
+          catatan: catatan || "-",
+        };
+
+        try {
+          if (currentEditingItemId) {
+            // Update existing document
+            await updateDocSmart(doc(db, "hb0", currentEditingItemId), dataToSave);
+            console.log("Dokumen berhasil diupdate dengan ID: ", currentEditingItemId);
+            showCustomAlert("Data HB0 berhasil diperbarui!", "Berhasil");
+          } else {
+            // Add new document
+            // Gunakan 'timestamp' dan 'inisial_pengirim' untuk konsistensi dengan Firestore yang sudah ada
+            dataToSave.timestamp = new Date().toISOString(); 
+            dataToSave.inisial_pengirim = localStorage.getItem("registeredEmail") || '-'; 
+            const docRef = await addDocSmart(collection(db, "hb0"), dataToSave);
+            console.log("Dokumen berhasil ditambahkan dengan ID: ", docRef.id);
+            showCustomAlert("Data HB0 berhasil ditambahkan!", "Berhasil");
+          }
+
+          newDataModal.classList.add("hidden");
+          resetNewDataFormAndModal(); // Reset form and modal state
+          loadAndRenderHb0Data(); // Muat ulang data untuk menampilkan entri baru yang sudah diurutkan
+        } catch (error) {
+          console.error("Error menyimpan dokumen: ", error);
+          showCustomAlert("Gagal menyimpan data. Silakan coba lagi.", "Error");
+        }
+      });
+    }
+
+    // Fungsi untuk mereset formulir dan tampilan modal tambah/edit data
+    function resetNewDataFormAndModal() {
+        newDataForm.reset();
+        currentEditingItemId = null; // Reset ID dokumen yang sedang diedit
+        document.querySelector("#newDataModal h2").textContent = "Tambah Data Imunisasi HB0 Baru";
+        document.getElementById("btnSaveNewData").textContent = "Simpan Data";
+        
+        // Sembunyikan dan reset validasi warning
+        nikIbuWarning.classList.add("hidden");
+        noHpWarning.classList.add("hidden");
+        nikIbuInput.classList.remove("border-red-500");
+        noHpInput.classList.remove("border-red-500");
+        nikIbuInput.classList.add("border-gray-300");
+        noHpInput.classList.add("border-gray-300");
+
+        // Panggil populateNewDataDesaKelurahanDropdown tanpa parameter untuk reset ke default login
+        populateNewDataDesaKelurahanDropdown(); 
+        populatePosyanduDropdown(desaKelurahanSelect.value); // Populate Posyandu berdasarkan nilai desa yang baru direset
+    }
+
+    // ===== Logika Modal Detail Data HB0 =====
+    const detailModal = document.getElementById('detailModal');
+    const btnCloseDetailModal = document.getElementById('btnCloseDetailModal');
+    const detailContent = document.getElementById('detailContent');
+    const btnEditData = document.getElementById('btnEditData');
+    const btnDeleteData = document.getElementById('btnDeleteData');
+
+
+    function showDetailModal(item) {
+      currentDetailItem = item; // Simpan item yang sedang ditampilkan untuk fungsi edit/hapus
+
+      // Menggunakan 'inisial_pengirim' dan 'timestamp' sesuai dengan struktur data yang Anda berikan
+      const senderEmail = item.inisial_pengirim || '-'; 
+      const timestampData = item.timestamp ? new Date(item.timestamp).toLocaleString('id-ID') : '-';
+      
+      // Format tanggal yang lebih baik
+      const tanggalLahir = item.tanggalLahir ? new Date(item.tanggalLahir).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : '-';
+      
+      const tanggalImunisasi = item.tanggalImunisasi ? new Date(item.tanggalImunisasi).toLocaleDateString('id-ID', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : '-';
+      
+      // Status imunisasi dengan warna
+      const imunisasiStatusClass = (item.imunisasiHb0 === '<24 jam' || item.imunisasiHb0 === '>24 jam') ? 
+        'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+      
+      // Fungsi untuk validasi nomor telepon yang lebih robust
+      function isValidPhoneNumber(phone) {
+        if (!phone) return false;
+        const cleanPhone = phone.replace(/\s/g, '').replace(/[()-]/g, '');
+        return /^08[0-9]{8,13}$/.test(cleanPhone);
+      }
+      
+      // Generate tombol telepon dan WhatsApp jika nomor valid
+      const phoneNumber = item.noHp || '';
+      const isValidPhone = isValidPhoneNumber(phoneNumber);
+      const cleanPhone = phoneNumber.replace(/\s/g, '').replace(/[()-]/g, '');
+      
+      const contactButtons = isValidPhone ? `
+        <div class="flex space-x-2 mt-2">
+          <a href="tel:${cleanPhone}" class="flex items-center justify-center bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm transition-colors">
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+            </svg>
+            Telepon
+          </a>
+          <a href="https://wa.me/${cleanPhone}" target="_blank" class="flex items-center justify-center bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-lg text-sm transition-colors">
+            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+            </svg>
+            WhatsApp
+          </a>
+        </div>
+      ` : '';
+
+      detailContent.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header Info -->
+          <div class="text-center pb-4 border-b border-gray-200">
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">${item.namaBayi || 'Nama Bayi Tidak Tersedia'}</h3>
+            <p class="text-lg text-gray-700">${item.namaIbu || 'Nama Ibu Tidak Tersedia'}</p>
+          </div>
+          
+          <!-- Data Bayi -->
+          <div class="space-y-4">
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                Data Bayi
+              </h4>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Tanggal Lahir:</span>
+                  <span class="text-gray-900">${tanggalLahir}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Jenis Kelamin:</span>
+                  <span class="text-gray-900">${item.jenisKelamin || '-'}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Tempat Melahirkan:</span>
+                  <span class="text-gray-900">${item.tempatMelahirkan || '-'}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Tanggal Imunisasi:</span>
+                  <span class="text-gray-900">${tanggalImunisasi}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Status Imunisasi:</span>
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${imunisasiStatusClass}">
+                    ${item.imunisasiHb0 || 'Status Tidak Tersedia'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Data Ibu -->
+            <div class="bg-green-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                Data Ibu
+              </h4>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">NIK Ibu:</span>
+                  <span class="text-gray-900 font-mono">${item.nikIbu || '-'}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Nomor HP:</span>
+                  <span class="text-gray-900">${phoneNumber}</span>
+                </div>
+                ${contactButtons}
+              </div>
+            </div>
+            
+            <!-- Data Lokasi -->
+            <div class="bg-purple-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                Data Lokasi
+              </h4>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Desa/Kelurahan:</span>
+                  <span class="text-gray-900">${item.desaKelurahan || '-'}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Posyandu:</span>
+                  <span class="text-gray-900">${item.posyandu || '-'}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-medium text-gray-700">Alamat:</span>
+                  <span class="text-gray-900">${item.alamat || '-'}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Catatan -->
+            ${item.catatan ? `
+            <div class="bg-yellow-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-yellow-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Catatan
+              </h4>
+              <p class="text-gray-900">${item.catatan}</p>
+            </div>
+            ` : ''}
+            
+            <!-- Metadata -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Informasi Sistem
+              </h4>
+              <div class="space-y-2 text-xs text-gray-600">
+                <div class="flex justify-between">
+                  <span>ID Dokumen:</span>
+                  <span class="font-mono">${item.id || '-'}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Dibuat pada:</span>
+                  <span>${timestampData}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Pengirim:</span>
+                  <span>${senderEmail}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      detailModal.classList.remove('hidden');
+
+      // Tombol Edit dan Hapus selalu terlihat dan aktif untuk semua peran
+      btnEditData.classList.remove('hidden');
+      btnEditData.disabled = false;
+      btnDeleteData.classList.remove('hidden');
+      btnDeleteData.disabled = false;
+    }
+
+    btnCloseDetailModal.addEventListener('click', () => {
+      detailModal.classList.add('hidden');
+      currentDetailItem = null; // Bersihkan item detail saat modal ditutup
+    });
+
+    // Event listener untuk tombol Edit dan Delete di modal detail
+    btnEditData.addEventListener('click', () => {
+        editData();
+    });
+
+    btnDeleteData.addEventListener('click', () => {
+        deleteData();
+    });
+
+    // Fungsi untuk mengisi formulir edit
+    function editData() {
+        if (!currentDetailItem) {
+            showCustomAlert("Tidak ada data yang dipilih untuk diedit.", "Peringatan");
+            return;
+        }
+
+        currentEditingItemId = currentDetailItem.id;
+
+        // Populate desa/kelurahan first, passing the item's desaKelurahan
+        populateNewDataDesaKelurahanDropdown(currentDetailItem.desaKelurahan);
+        // Then populate posyandu based on the selected desa (which is now correctly set)
+        populatePosyanduDropdown(currentDetailItem.desaKelurahan);
+
+
+        // Fill other form fields
+        document.getElementById("namaBayi").value = currentDetailItem.namaBayi || '';
+        document.getElementById("nikIbu").value = currentDetailItem.nikIbu || '';
+        document.getElementById("namaIbu").value = currentDetailItem.namaIbu || '';
+        document.getElementById("tanggalLahir").value = currentDetailItem.tanggalLahir || '';
+        document.getElementById("tanggalImunisasi").value = currentDetailItem.tanggalImunisasi || '';
+        document.getElementById("tempatMelahirkan").value = currentDetailItem.tempatMelahirkan || '';
+        // desaKelurahan is already set by populateNewDataDesaKelurahanDropdown
+        document.getElementById("posyandu").value = currentDetailItem.posyandu || ''; // posyandu is set after populating its dropdown
+        document.getElementById("alamat").value = currentDetailItem.alamat || '';
+        document.getElementById("noHp").value = currentDetailItem.noHp || '';
+        document.getElementById("jenisKelamin").value = currentDetailItem.jenisKelamin || '';
+
+        // --- START OF CHANGE FOR imunisasiHb0 STATUS ---
+        let hb0StatusToSet = currentDetailItem.imunisasiHb0 || '';
+        // Map old "ya" or "Sudah" to "<24 jam"
+        if (hb0StatusToSet === 'ya' || hb0StatusToSet === 'Sudah') { 
+            hb0StatusToSet = '<24 jam'; 
+        // Map old "tidak" or "Belum" to "belum"
+        } else if (hb0StatusToSet === 'tidak') { 
+            hb0StatusToSet = 'belum'; 
+        }
+        document.getElementById("imunisasiHb0").value = hb0StatusToSet;
+        // --- END OF CHANGE FOR imunisasiHb0 STATUS ---
+
+        document.getElementById("catatan").value = currentDetailItem.catatan || '';
+
+        // Ubah judul modal dan teks tombol untuk mode edit
+        document.querySelector("#newDataModal h2").textContent = "Edit Data Imunisasi HB0";
+        document.getElementById("btnSaveNewData").textContent = "Update Data";
+
+        detailModal.classList.add('hidden'); // Sembunyikan modal detail
+        newDataModal.classList.remove('hidden'); // Tampilkan modal tambah/edit data
+        
+        // Bersihkan pesan validasi yang mungkin muncul sebelumnya
+        nikIbuWarning.classList.add("hidden");
+        noHpWarning.classList.add("hidden");
+        nikIbuInput.classList.remove("border-red-500");
+        noHpInput.classList.remove("border-red-500");
+        nikIbuInput.classList.add("border-gray-300");
+        noHpInput.classList.add("border-gray-300");
+    }
+
+    // Fungsi untuk menghapus data
+    async function deleteData() {
+        if (!currentDetailItem || !currentDetailItem.id) {
+            showCustomAlert("Tidak ada data yang dipilih untuk dihapus.", "Peringatan");
+            return;
+        }
+
+        showConfirmation(
+            `Apakah Anda yakin ingin menghapus data bayi ${currentDetailItem.namaBayi} ini? Tindakan ini tidak dapat dibatalkan.`,
+            "Konfirmasi Hapus Data",
+            async () => { // Callback saat pengguna mengkonfirmasi "Ya"
+                try {
+                    await deleteDocSmart(doc(db, "hb0", currentDetailItem.id));
+                    showCustomAlert("Data berhasil dihapus!", "Berhasil");
+                    detailModal.classList.add('hidden'); // Sembunyikan modal detail
+                    loadAndRenderHb0Data(); // Muat ulang daftar data
+                } catch (error) {
+                    console.error("Error menghapus dokumen: ", error);
+                    showCustomAlert("Gagal menghapus data. Silakan coba lagi.", "Error");
+                }
+            }
+        );
+    }
+
+    // Fungsi untuk menampilkan alert kustom
+    function showCustomAlert(message, title = "Informasi") {
+      const alertDialog = document.getElementById("customAlertDialog");
+      const alertTitle = document.getElementById("customAlertTitle");
+      const alertMessage = document.getElementById("customAlertMessage");
+      const alertOkButton = document.getElementById("customAlertOkButton");
+
+      alertTitle.textContent = title;
+      alertMessage.textContent = message;
+      alertDialog.classList.remove("hidden");
+
+      alertOkButton.onclick = () => {
+        alertDialog.classList.add("hidden");
+      };
+    }
+
+    // Fungsi untuk menampilkan dialog konfirmasi kustom
+    function showConfirmation(message, title, onConfirm) {
+        const confirmationDialog = document.getElementById("confirmationDialog");
+        const confirmationTitle = document.getElementById("confirmationTitle");
+        const confirmationMessage = document.getElementById("confirmationMessage");
+        const confirmYesButton = document.getElementById("confirmYesButton");
+        const confirmNoButton = document.getElementById("confirmNoButton");
+
+        confirmationTitle.textContent = title;
+        confirmationMessage.textContent = message;
+        confirmationDialog.classList.remove("hidden");
+
+        const handleYes = () => {
+            onConfirm(); // Jalankan callback jika dikonfirmasi "Ya"
+            confirmationDialog.classList.add("hidden");
+            // Hapus event listener untuk mencegah multiple calls
+            confirmYesButton.removeEventListener('click', handleYes);
+            confirmNoButton.removeEventListener('click', handleNo);
+        };
+
+        const handleNo = () => {
+            confirmationDialog.classList.add("hidden");
+            // Hapus event listener
+            confirmYesButton.removeEventListener('click', handleYes);
+            confirmNoButton.removeEventListener('click', handleNo);
+        };
+
+        // Pastikan event listener ditambahkan hanya sekali per tampilan dialog
+        confirmYesButton.addEventListener('click', handleYes);
+        confirmNoButton.addEventListener('click', handleNo);
+    }
+
+    // ===== Logika Halaman Laporan Rekapitulasi =====
+    const reportView = document.getElementById('reportView');
+    const reportMonthFilter = document.getElementById('reportMonthFilter');
+    const reportYearFilter = document.getElementById('reportYearFilter');
+    const reportDesaFilterContainer = document.getElementById('reportDesaFilterContainer'); // This will always be hidden now
+    const reportMonthFilterContainer = document.getElementById('reportMonthFilterContainer');
+    const reportContent = document.getElementById('reportContent');
+    const reportLoadingMessage = document.getElementById('reportLoadingMessage');
+    const downloadRekapitulasiCsvBtn = document.getElementById('downloadRekapitulasiCsv');
+
+    // Mengambil daftar nama desa inti (tanpa "Luar Wilayah")
+    const mainDesas = dataDesaPosyandu
+        .filter(item => item.desa !== "Luar Wilayah")
+        .map(item => item.desa)
+        .sort(); // Pastikan urutan abjad
+
+    // Global variable to hold current aggregated data for rekapitulasi download
+    let currentRekapitulasiData = {};
+    let currentRekapitulasiHeaders = [];
+
+    function populateReportFilters() {
+        const currentYear = new Date().getFullYear();
+        const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i); // 2 tahun ke belakang, tahun sekarang, 2 tahun ke depan
+
+        // Populate Years (always present)
+        reportYearFilter.innerHTML = years.map(year => `<option value="${year}">${year}</option>`).join('');
+        reportYearFilter.value = currentYear; // Set to current year
+
+        const role = localStorage.getItem("role")?.toLowerCase();
+
+        // Kondisi filter berdasarkan peran
+        if (role === 'desa' || role === 'luar wilayah') {
+            reportMonthFilterContainer.classList.add('hidden'); // Hide month filter
+            reportDesaFilterContainer.classList.add('hidden'); // Hide desa filter (already hidden in HTML)
+            // No month filter needed, as the table will show all months
+        } else if (role === 'admin' || role === 'puskesmas') {
+            reportMonthFilterContainer.classList.remove('hidden'); // Show month filter
+            reportDesaFilterContainer.classList.add('hidden'); // Ensure desa filter is hidden
+            
+            // Populate Months with "Semua Bulan" option
+            reportMonthFilter.innerHTML = '<option value="all">Semua Bulan</option>' + 
+                                          namaBulan.map((month, index) => `<option value="${index + 1}">${month}</option>`).join('');
+            reportMonthFilter.value = 'all'; // Default to "Semua Bulan"
+        }
+    }
+
+    async function generateReport() {
+        reportLoadingMessage.classList.remove('hidden');
+        reportContent.innerHTML = ''; // Clear previous report content
+
+        const selectedYear = parseInt(reportYearFilter.value);
+        const selectedMonth = reportMonthFilter.value === 'all' ? 'all' : parseInt(reportMonthFilter.value); // 'all' or specific month
+        const role = localStorage.getItem("role")?.toLowerCase();
+        const desaLogin = localStorage.getItem("desa");
+
+        let dataLaporanMentah = [];
+        let q = collection(db, "hb0");
+        
+        // Filter data berdasarkan peran
+        if (role === "desa") {
+            q = query(q, where("desaKelurahan", "==", desaLogin));
+        } else if (role === "luar wilayah") {
+            q = query(q, where("desaKelurahan", "==", "Luar Wilayah"));
+        } else if (role === "admin" || role === "puskesmas") {
+             // For admin/puskesmas, we now always query all data and aggregate by desa
+             // The month filter still applies
+             // q = collection(db, "hb0"); // Already initialized above
+        }
+
+        try {
+            const snap = await getDocsSmart(q);
+            snap.forEach(doc => {
+                const item = doc.data();
+                const birthDate = item.tanggalLahir ? new Date(item.tanggalLahir) : null;
+                const imunisasiDate = item.tanggalImunisasi ? new Date(item.tanggalImunisasi) : null;
+
+                // Filter berdasarkan tahun
+                const isBirthInYear = birthDate && birthDate.getFullYear() === selectedYear;
+                const isImunisasiInYear = imunisasiDate && imunisasiDate.getFullYear() === selectedYear;
+
+                // Filter berdasarkan bulan (jika bukan 'all' dan peran Admin/Puskesmas)
+                const isBirthInMonth = selectedMonth === 'all' || (birthDate && (birthDate.getMonth() + 1) === selectedMonth);
+                const isImunisasiInMonth = selectedMonth === 'all' || (imunisasiDate && (imunisasiDate.getMonth() + 1) === selectedMonth);
+
+                if ((isBirthInYear && isBirthInMonth) || (isImunisasiInYear && isImunisasiInMonth)) {
+                    dataLaporanMentah.push({ ...item, birthDate, imunisasiDate });
+                }
+            });
+
+            reportLoadingMessage.classList.add('hidden');
+            renderReportTable(dataLaporanMentah, role, selectedYear);
+
+        } catch (error) {
+            console.error("Error generating report:", error);
+            reportLoadingMessage.textContent = "Gagal memuat laporan. Silakan coba lagi.";
+        }
+    }
+
+    function renderReportTable(data, role, year) {
+        let tableHtml = ``;
+        let aggregatedData = {};
+        currentRekapitulasiData = {}; // Reset global data
+        currentRekapitulasiHeaders = []; // Reset global headers
+        
+        // Inisialisasi struktur data agregasi
+        const initData = () => ({
+            kelahiranL: 0, kelahiranP: 0, kelahiranJML: 0,
+            imunisasiL: 0, imunisasiP: 0, imunisasiJML: 0
+        });
+
+        if (role === 'desa' || role === 'luar wilayah') {
+            // Inisialisasi untuk setiap bulan
+            namaBulan.forEach((monthName, index) => {
+                aggregatedData[monthName] = initData();
+            });
+
+            data.forEach(item => {
+                const birthDate = item.tanggalLahir ? new Date(item.tanggalLahir) : null;
+                const imunisasiDate = item.tanggalImunisasi ? new Date(item.tanggalImunisasi) : null;
+
+                // Hitung untuk kelahiran
+                if (birthDate && birthDate.getFullYear() === year) {
+                    const monthIndex = birthDate.getMonth();
+                    const monthName = namaBulan[monthIndex];
+                    if (item.jenisKelamin === 'Laki-laki') aggregatedData[monthName].kelahiranL++;
+                    else if (item.jenisKelamin === 'Perempuan') aggregatedData[monthName].kelahiranP++;
+                    aggregatedData[monthName].kelahiranJML++;
+                }
+                // Hitung untuk imunisasi
+                if (imunisasiDate && imunisasiDate.getFullYear() === year) {
+                    const monthIndex = imunisasiDate.getMonth();
+                    const monthName = namaBulan[monthIndex];
+                    if (item.jenisKelamin === 'Laki-laki') aggregatedData[monthName].imunisasiL++;
+                    else if (item.jenisKelamin === 'Perempuan') aggregatedData[monthName].imunisasiP++;
+                    aggregatedData[monthName].imunisasiJML++;
+                }
+            });
+
+            tableHtml += `
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Bulan</th>
+                            <th colspan="3">Jumlah Kelahiran</th>
+                            <th colspan="3">Jumlah Diimunisasi</th>
+                        </tr>
+                        <tr>
+                            <th>L</th>
+                            <th>P</th>
+                            <th>JML</th>
+                            <th>L</th>
+                            <th>P</th>
+                            <th>JML</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            currentRekapitulasiHeaders = ["Bulan", "Kelahiran L", "Kelahiran P", "Kelahiran JML", "Imunisasi L", "Imunisasi P", "Imunisasi JML"];
+            currentRekapitulasiData = [];
+
+
+            let totalKelahiranL = 0, totalKelahiranP = 0, totalKelahiranJML = 0;
+            let totalImunisasiL = 0, totalImunisasiP = 0, totalImunisasiJML = 0;
+
+            namaBulan.forEach(monthName => {
+                const dataRow = aggregatedData[monthName];
+                tableHtml += `
+                    <tr>
+                        <td>${monthName}</td>
+                        <td>${dataRow.kelahiranL}</td>
+                        <td>${dataRow.kelahiranP}</td>
+                        <td>${dataRow.kelahiranJML}</td>
+                        <td>${dataRow.imunisasiL}</td>
+                        <td>${dataRow.imunisasiP}</td>
+                        <td>${dataRow.imunisasiJML}</td>
+                    </tr>
+                `;
+                currentRekapitulasiData.push({
+                    "Bulan": monthName,
+                    "Kelahiran L": dataRow.kelahiranL,
+                    "Kelahiran P": dataRow.kelahiranP,
+                    "Kelahiran JML": dataRow.kelahiranJML,
+                    "Imunisasi L": dataRow.imunisasiL,
+                    "Imunisasi P": dataRow.imunisasiP,
+                    "Imunisasi JML": dataRow.imunisasiJML
+                });
+
+                totalKelahiranL += dataRow.kelahiranL;
+                totalKelahiranP += dataRow.kelahiranP;
+                totalKelahiranJML += dataRow.kelahiranJML;
+                totalImunisasiL += dataRow.imunisasiL;
+                totalImunisasiP += dataRow.imunisasiP;
+                totalImunisasiJML += dataRow.imunisasiJML;
+            });
+
+            tableHtml += `
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>Total</strong></td>
+                            <td><strong>${totalKelahiranL}</strong></td>
+                            <td><strong>${totalKelahiranP}</strong></td>
+                            <td><strong>${totalKelahiranJML}</strong></td>
+                            <td><strong>${totalImunisasiL}</strong></td>
+                            <td><strong>${totalImunisasiP}</strong></td>
+                            <td><strong>${totalImunisasiJML}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+            currentRekapitulasiData.push({
+                "Bulan": "Total",
+                "Kelahiran L": totalKelahiranL,
+                "Kelahiran P": totalKelahiranP,
+                "Kelahiran JML": totalKelahiranJML,
+                "Imunisasi L": totalImunisasiL,
+                "Imunisasi P": totalImunisasiP,
+                "Imunisasi JML": totalImunisasiJML
+            });
+
+        } else if (role === 'admin' || role === 'puskesmas') {
+            // Inisialisasi untuk setiap desa utama
+            mainDesas.forEach(desa => {
+                aggregatedData[desa] = initData();
+            });
+            // Dan untuk Luar Wilayah
+            aggregatedData["Luar Wilayah"] = initData();
+            // Tambahkan juga desa yang mungkin ada di data tapi tidak di mainDesas
+            const allDesaInRecords = [...new Set(data.map(item => item.desaKelurahan))];
+            allDesaInRecords.forEach(desa => {
+                // Ensure we don't duplicate mainDesas or Luar Wilayah
+                if (desa && !aggregatedData[desa] && desa !== "Luar Wilayah" && !mainDesas.includes(desa)) {
+                    aggregatedData[desa] = initData();
+                }
+            });
+
+            const selectedMonthFilter = reportMonthFilter.value === 'all' ? 'all' : parseInt(reportMonthFilter.value);
+
+            data.forEach(item => {
+                const desaName = item.desaKelurahan || "Tidak Diketahui";
+                const birthDate = item.tanggalLahir ? new Date(item.tanggalLahir) : null;
+                const imunisasiDate = item.tanggalImunisasi ? new Date(item.tanggalImunisasi) : null;
+
+                // Check month and year for relevant data
+                const isBirthRelevant = birthDate && birthDate.getFullYear() === year && 
+                                        (selectedMonthFilter === 'all' || (birthDate.getMonth() + 1) === selectedMonthFilter);
+                const isImunisasiRelevant = imunisasiDate && imunisasiDate.getFullYear() === year &&
+                                            (selectedMonthFilter === 'all' || (imunisasiDate.getMonth() + 1) === selectedMonthFilter);
+
+                // Only add to aggregatedData if desaName exists in aggregatedData keys
+                if (aggregatedData[desaName]) {
+                    if (isBirthRelevant) {
+                        if (item.jenisKelamin === 'Laki-laki') aggregatedData[desaName].kelahiranL++;
+                        else if (item.jenisKelamin === 'Perempuan') aggregatedData[desaName].kelahiranP++;
+                        aggregatedData[desaName].kelahiranJML++;
+                    }
+                    if (isImunisasiRelevant) {
+                        if (item.jenisKelamin === 'Laki-laki') aggregatedData[desaName].imunisasiL++;
+                        else if (item.jenisKelamin === 'Perempuan') aggregatedData[desaName].imunisasiP++;
+                        aggregatedData[desaName].imunisasiJML++;
+                    }
+                }
+            });
+
+            tableHtml += `
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Desa/Kelurahan</th>
+                            <th colspan="3">Jumlah Kelahiran</th>
+                            <th colspan="3">Jumlah Diimunisasi</th>
+                        </tr>
+                        <tr>
+                            <th>L</th>
+                            <th>P</th>
+                            <th>JML</th>
+                            <th>L</th>
+                            <th>P</th>
+                            <th>JML</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            currentRekapitulasiHeaders = ["Desa/Kelurahan", "Kelahiran L", "Kelahiran P", "Kelahiran JML", "Imunisasi L", "Imunisasi P", "Imunisasi JML"];
+            currentRekapitulasiData = [];
+
+
+            let totalDesaKelahiranL = 0, totalDesaKelahiranP = 0, totalDesaKelahiranJML = 0;
+            let totalDesaImunisasiL = 0, totalDesaImunisasiP = 0, totalDesaImunisasiJML = 0;
+
+            // Render 10 desa utama
+            mainDesas.forEach(desa => {
+                const dataRow = aggregatedData[desa] || initData(); // Fallback if no data for this desa
+                tableHtml += `
+                    <tr>
+                        <td>${desa}</td>
+                        <td>${dataRow.kelahiranL}</td>
+                        <td>${dataRow.kelahiranP}</td>
+                        <td>${dataRow.kelahiranJML}</td>
+                        <td>${dataRow.imunisasiL}</td>
+                        <td>${dataRow.imunisasiP}</td>
+                        <td>${dataRow.imunisasiJML}</td>
+                    </tr>
+                `;
+                currentRekapitulasiData.push({
+                    "Desa/Kelurahan": desa,
+                    "Kelahiran L": dataRow.kelahiranL,
+                    "Kelahiran P": dataRow.kelahiranP,
+                    "Kelahiran JML": dataRow.kelahiranJML,
+                    "Imunisasi L": dataRow.imunisasiL,
+                    "Imunisasi P": dataRow.imunisasiP,
+                    "Imunisasi JML": dataRow.imunisasiJML
+                });
+
+                totalDesaKelahiranL += dataRow.kelahiranL;
+                totalDesaKelahiranP += dataRow.kelahiranP;
+                totalDesaKelahiranJML += dataRow.kelahiranJML;
+                totalDesaImunisasiL += dataRow.imunisasiL;
+                totalDesaImunisasiP += dataRow.imunisasiP;
+                totalDesaImunisasiJML += dataRow.imunisasiJML;
+            });
+
+            // Row for total of 10 desas
+            tableHtml += `
+                <tr>
+                    <td><strong>Jumlah 10 Desa</strong></td>
+                    <td><strong>${totalDesaKelahiranL}</strong></td>
+                    <td><strong>${totalDesaKelahiranP}</strong></td>
+                    <td><strong>${totalDesaKelahiranJML}</strong></td>
+                    <td><strong>${totalDesaImunisasiL}</strong></td>
+                    <td><strong>${totalDesaImunisasiP}</strong></td>
+                    <td><strong>${totalDesaImunisasiJML}</strong></td>
+                </tr>
+            `;
+            currentRekapitulasiData.push({
+                "Desa/Kelurahan": "Jumlah 10 Desa",
+                "Kelahiran L": totalDesaKelahiranL,
+                "Kelahiran P": totalDesaKelahiranP,
+                "Kelahiran JML": totalDesaKelahiranJML,
+                "Imunisasi L": totalDesaImunisasiL,
+                "Imunisasi P": totalDesaImunisasiP,
+                "Imunisasi JML": totalDesaImunisasiJML
+            });
+
+
+            // Row for Luar Wilayah
+            const luarWilayahData = aggregatedData["Luar Wilayah"] || initData();
+            tableHtml += `
+                <tr>
+                    <td><strong>Luar Wilayah</strong></td>
+                    <td><strong>${luarWilayahData.kelahiranL}</strong></td>
+                    <td><strong>${luarWilayahData.kelahiranP}</strong></td>
+                    <td><strong>${luarWilayahData.kelahiranJML}</strong></td>
+                    <td><strong>${luarWilayahData.imunisasiL}</strong></td>
+                    <td><strong>${luarWilayahData.imunisasiP}</strong></td>
+                    <td><strong>${luarWilayahData.imunisasiJML}</strong></td>
+                </tr>
+            `;
+            currentRekapitulasiData.push({
+                "Desa/Kelurahan": "Luar Wilayah",
+                "Kelahiran L": luarWilayahData.kelahiranL,
+                "Kelahiran P": luarWilayahData.kelahiranP,
+                "Kelahiran JML": luarWilayahData.kelahiranJML,
+                "Imunisasi L": luarWilayahData.imunisasiL,
+                "Imunisasi P": luarWilayahData.imunisasiP,
+                "Imunisasi JML": luarWilayahData.imunisasiJML
+            });
+
+
+            // Final Total (10 desa + Luar Wilayah)
+            let grandTotalKelahiranL = totalDesaKelahiranL + luarWilayahData.kelahiranL;
+            let grandTotalKelahiranP = totalDesaKelahiranP + luarWilayahData.kelahiranP;
+            let grandTotalKelahiranJML = totalDesaKelahiranJML + luarWilayahData.kelahiranJML;
+            let grandTotalImunisasiL = totalDesaImunisasiL + luarWilayahData.imunisasiL;
+            let grandTotalImunisasiP = totalDesaImunisasiP + luarWilayahData.imunisasiP;
+            let grandTotalImunisasiJML = totalDesaImunisasiJML + luarWilayahData.imunisasiJML;
+
+            tableHtml += `
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td><strong>Total Keseluruhan</strong></td>
+                            <td><strong>${grandTotalKelahiranL}</strong></td>
+                            <td><strong>${grandTotalKelahiranP}</strong></td>
+                            <td><strong>${grandTotalKelahiranJML}</strong></td>
+                            <td><strong>${grandTotalImunisasiL}</strong></td>
+                            <td><strong>${grandTotalImunisasiP}</strong></td>
+                            <td><strong>${grandTotalImunisasiJML}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+            currentRekapitulasiData.push({
+                "Desa/Kelurahan": "Total Keseluruhan",
+                "Kelahiran L": grandTotalKelahiranL,
+                "Kelahiran P": grandTotalKelahiranP,
+                "Kelahiran JML": grandTotalKelahiranJML,
+                "Imunisasi L": grandTotalImunisasiL,
+                "Imunisasi P": grandTotalImunisasiP,
+                "Imunisasi JML": grandTotalImunisasiJML
+            });
+        }
+
+        reportContent.innerHTML = tableHtml;
+
+        if (data.length === 0 && reportLoadingMessage.classList.contains('hidden')) {
+            reportContent.innerHTML = '<p class="text-center text-gray-500">Tidak ada data untuk laporan ini pada periode yang dipilih.</p>';
+        }
+    }
+
+    // Helper function to convert JSON data to CSV string
+    function convertToCsv(headers, data) {
+        let csv = '';
+        csv += headers.join(',') + '\n'; // Add headers
+
+        data.forEach(row => {
+            const values = headers.map(header => {
+                let value = row[header];
+                if (value === null || value === undefined) {
+                    value = '';
+                } else {
+                    value = String(value);
+                    // Handle commas and double quotes in string values
+                    if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                        value = `"${value.replace(/"/g, '""')}"`;
+                    }
+                }
+                return value;
+            });
+            csv += values.join(',') + '\n';
+        });
+        return csv;
+    }
+
+    // Helper function to download a CSV file
+    function downloadCsvFile(csvString, filename) {
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        if (link.download !== undefined) { // Feature detection
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } else {
+            showCustomAlert("Browser Anda tidak mendukung download file secara langsung. Silakan salin konten CSV secara manual.", "Peringatan");
+            console.log(csvString); // Log to console for manual copy
+        }
+    }
+
+    // Event Listener for Rekapitulasi CSV Download Button
+    downloadRekapitulasiCsvBtn.addEventListener('click', () => {
+        if (Object.keys(currentRekapitulasiData).length === 0) {
+            showCustomAlert("Tidak ada data laporan rekapitulasi untuk diunduh. Pastikan Anda telah melihat laporan terlebih dahulu.", "Peringatan");
+            return;
+        }
+        const selectedMonthName = reportMonthFilter.value === 'all' ? 'Semua_Bulan' : namaBulan[parseInt(reportMonthFilter.value) - 1];
+        const filename = `Laporan_Rekapitulasi_HB0_${selectedMonthName}_${reportYearFilter.value}.csv`;
+        const csv = convertToCsv(currentRekapitulasiHeaders, currentRekapitulasiData);
+        downloadCsvFile(csv, filename);
+    });
+
+    // Event Listeners for Report Filters (Rekapitulasi)
+    reportMonthFilter.addEventListener('change', generateReport); 
+    reportYearFilter.addEventListener('change', generateReport);
+
+
+    // ===== Logika Halaman Laporan Individu =====
+    const individualReportView = document.getElementById('individualReportView');
+    const individualReportMonthFilter = document.getElementById('individualReportMonthFilter');
+    const individualReportYearFilter = document.getElementById('individualReportYearFilter');
+    const individualReportDesaFilter = document.getElementById('individualReportDesaFilter');
+    const individualReportMonthFilterContainer = document.getElementById('individualReportMonthFilterContainer');
+    const individualReportDesaFilterContainer = document.getElementById('individualReportDesaFilterContainer');
+    const downloadIndividualCsvBtn = document.getElementById('downloadIndividualCsv');
+    const individualReportContent = document.getElementById('individualReportContent'); // Used for loading message/instructions
+
+    function populateIndividualReportFilters() {
+        // Store current values before clearing and repopulating
+        const currentSelectedMonth = individualReportMonthFilter.value;
+        const currentSelectedYear = individualReportYearFilter.value;
+        const currentSelectedDesa = individualReportDesaFilter.value;
+
+        const currentYear = new Date().getFullYear();
+        const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i); // 2 tahun ke belakang, tahun sekarang, 2 tahun ke depan
+
+        // Populate Years
+        individualReportYearFilter.innerHTML = years.map(year => `<option value="${year}">${year}</option>`).join('');
+        individualReportYearFilter.value = currentSelectedYear || currentYear; // Restore or set to current year
+
+        // Populate Months
+        individualReportMonthFilter.innerHTML = '<option value="all">Semua Bulan</option>' + 
+                                              namaBulan.map((month, index) => `<option value="${index + 1}">${month}</option>`).join('');
+        individualReportMonthFilter.value = currentSelectedMonth || 'all'; // Restore or set to "Semua Bulan"
+
+        const role = localStorage.getItem("role")?.toLowerCase();
+
+        // Conditional visibility and population for Desa filter
+        if (role === 'admin' || role === 'puskesmas') {
+            individualReportDesaFilterContainer.classList.remove('hidden'); // Show desa filter
+            individualReportDesaFilter.innerHTML = '<option value="all">Semua Desa/Kelurahan</option>';
+            mainDesas.forEach(desa => {
+                const option = document.createElement("option");
+                option.value = desa;
+                option.textContent = desa;
+                individualReportDesaFilter.appendChild(option);
+            });
+            const luarWilayahOption = document.createElement("option");
+            luarWilayahOption.value = "Luar Wilayah";
+            luarWilayahOption.textContent = "Luar Wilayah";
+            individualReportDesaFilter.appendChild(luarWilayahOption);
+            individualReportDesaFilter.value = currentSelectedDesa || 'all'; // Restore or set to "Semua Desa/Kelurahan"
+        } else { // desa or luar wilayah
+            individualReportDesaFilterContainer.classList.add('hidden'); // Hide desa filter
+            // For desa/luar wilayah roles, set the value of the (hidden) desa filter
+            // to their specific desa, so the query logic still works.
+            individualReportDesaFilter.value = localStorage.getItem("desa") || '';
+        }
+    }
+
+    // Event listener for Individual CSV Download Button
+    downloadIndividualCsvBtn.addEventListener('click', async () => {
+        individualReportContent.innerHTML = `<p class="text-center text-gray-500"><span class="loading-spinner"></span> Menyiapkan laporan individu...</p>`;
+
+        const selectedYear = parseInt(individualReportYearFilter.value);
+        const selectedMonth = individualReportMonthFilter.value === 'all' ? 'all' : parseInt(individualReportMonthFilter.value);
+        // Get selectedDesa from the filter element, which is correctly populated based on role
+        const selectedDesa = individualReportDesaFilter.value; 
+        const role = localStorage.getItem("role")?.toLowerCase();
+        const desaLogin = localStorage.getItem("desa");
+
+        let qRef = collection(db, "hb0");
+        let queryConstraints = [];
+
+        // Apply role-based and selected desa filters
+        if (role === 'desa') {
+            queryConstraints.push(where("desaKelurahan", "==", desaLogin));
+        } else if (role === 'luar wilayah') {
+            queryConstraints.push(where("desaKelurahan", "==", "Luar Wilayah"));
+        } else if (role === 'admin' || role === 'puskesmas') {
+            if (selectedDesa && selectedDesa !== 'all') {
+                queryConstraints.push(where("desaKelurahan", "==", selectedDesa));
+            }
+        }
+        
+        // Construct the query
+        let q = query(qRef, ...queryConstraints);
+
+        try {
+            const snap = await getDocsSmart(q);
+            let filteredIndividualData = [];
+            snap.forEach(doc => {
+                const item = doc.data();
+                const birthDate = item.tanggalLahir ? new Date(item.tanggalLahir) : null;
+                const imunisasiDate = item.tanggalImunisasi ? new Date(item.tanggalImunisasi) : null;
+
+                // Client-side filter by year and month for both birth and immunization dates
+                const isRelevantYear = (birthDate && birthDate.getFullYear() === selectedYear) || 
+                                       (imunisasiDate && imunisasiDate.getFullYear() === selectedYear);
+                
+                const isRelevantMonth = (selectedMonth === 'all') ||
+                                        (birthDate && (birthDate.getMonth() + 1) === selectedMonth) ||
+                                        (imunisasiDate && (imunisasiDate.getMonth() + 1) === selectedMonth);
+
+                if (isRelevantYear && isRelevantMonth) {
+                    filteredIndividualData.push({ ...item, id: doc.id }); // Include doc.id
+                }
+            });
+
+            if (filteredIndividualData.length === 0) {
+                individualReportContent.innerHTML = '<p class="text-center text-gray-500">Tidak ada data individu untuk periode yang dipilih.</p>';
+                showCustomAlert("Tidak ada data individu yang cocok dengan filter yang dipilih.", "Info");
+                return;
+            }
+
+            // Define headers for individual report
+            const headers = [
+                "ID Dokumen", "Nama Bayi", "NIK Ibu", "Nama Ibu", "Tanggal Lahir Bayi",
+                "Tanggal Imunisasi", "Tempat Melahirkan", "Desa/Kelurahan", "Posyandu",
+                "Alamat", "No HP", "Jenis Kelamin", "Imunisasi HB0", "Catatan",
+                "Inisial Pengirim", "Timestamp" // Diubah menjadi 'Inisial Pengirim' dan 'Timestamp'
+            ];
+
+            const csvData = filteredIndividualData.map(item => ({
+                "ID Dokumen": item.id || '',
+                "Nama Bayi": item.namaBayi || '',
+                "NIK Ibu": `'${item.nikIbu || ''}`, // Prepend apostrophe here
+                "Nama Ibu": item.namaIbu || '',
+                "Tanggal Lahir Bayi": item.tanggalLahir || '',
+                "Tanggal Imunisasi": item.tanggalImunisasi || '',
+                "Tempat Melahirkan": item.tempatMelahirkan || '',
+                "Desa/Kelurahan": item.desaKelurahan || '',
+                "Posyandu": item.posyandu || '',
+                "Alamat": item.alamat || '',
+                "No HP": `'${item.noHp || ''}`, // Prepend apostrophe here
+                "Jenis Kelamin": item.jenisKelamin || '',
+                "Imunisasi HB0": item.imunisasiHb0 || '',
+                "Catatan": item.catatan || '',
+                "Inisial Pengirim": item.inisial_pengirim || '', // Menggunakan inisial_pengirim
+                "Timestamp": item.timestamp || '' // Menggunakan timestamp
+            }));
+
+            const csvString = convertToCsv(headers, csvData);
+            const selectedMonthName = individualReportMonthFilter.value === 'all' ? 'Semua_Bulan' : namaBulan[parseInt(individualReportMonthFilter.value) - 1];
+            const filename = `Laporan_Individu_HB0_${selectedMonthName}_${individualReportYearFilter.value}_${selectedDesa === 'all' ? 'Semua_Desa' : selectedDesa}.csv`;
+            downloadCsvFile(csvString, filename);
+            individualReportContent.innerHTML = '<p class="text-center text-gray-500">Laporan individu berhasil diunduh.</p>';
+
+        } catch (error) {
+            console.error("Error generating individual report:", error);
+            individualReportContent.innerHTML = '<p class="text-center text-red-500">Gagal memuat laporan individu. Silakan coba lagi.</p>';
+            showCustomAlert("Gagal memuat laporan individu. Silakan coba lagi.", "Error");
+        }
+    });
+
+
+    // Event Listeners for Individual Report Filters
+    // Call populateIndividualReportFilters on change to ensure all filters are properly reset/re-evaluated
+    individualReportMonthFilter.addEventListener('change', populateIndividualReportFilters); 
+    individualReportYearFilter.addEventListener('change', populateIndividualReportFilters);
+    individualReportDesaFilter.addEventListener('change', populateIndividualReportFilters); 
+
+    // ===== Logika Navigasi (New) =====
+    const menuButton = document.getElementById('menuButton');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const closeMenuButton = document.getElementById('closeMenuButton');
+    const navHome = document.getElementById('navHome');
+    const navReports = document.getElementById('navReports'); // Rekapitulasi
+    const navIndividualReports = document.getElementById('navIndividualReports'); // Individu
+    const hb0ListView = document.getElementById('hb0ListView');
+
+    // Show menu
+    menuButton.addEventListener('click', () => {
+        menuOverlay.classList.remove('hidden');
+    });
+
+    // Close menu
+    closeMenuButton.addEventListener('click', () => {
+        menuOverlay.classList.add('hidden');
+    });
+
+    // Navigate to Home/HB0 List
+    navHome.addEventListener('click', (e) => {
+        e.preventDefault();
+        hb0ListView.classList.remove('hidden');
+        reportView.classList.add('hidden');
+        individualReportView.classList.add('hidden');
+        addFab.classList.remove('hidden'); // Show FAB for main view
+        menuOverlay.classList.add('hidden');
+        loadAndRenderHb0Data(); // Reload HB0 data
+    });
+
+    // Navigate to Rekapitulasi Reports
+    navReports.addEventListener('click', (e) => {
+        e.preventDefault();
+        reportView.classList.remove('hidden');
+        hb0ListView.classList.add('hidden');
+        individualReportView.classList.add('hidden');
+        addFab.classList.add('hidden'); // Hide FAB on report view
+        menuOverlay.classList.add('hidden');
+        populateReportFilters(); // Populate filters based on current role
+        generateReport(); // Generate report data based on current filters and role
+    });
+
+    // Navigate to Individual Reports
+    navIndividualReports.addEventListener('click', (e) => {
+        e.preventDefault();
+        individualReportView.classList.remove('hidden');
+        hb0ListView.classList.add('hidden');
+        reportView.classList.add('hidden');
+        addFab.classList.add('hidden'); // Hide FAB on individual report view
+        menuOverlay.classList.add('hidden');
+        populateIndividualReportFilters(); // Populate filters specific to individual report view
+        individualReportContent.innerHTML = '<p class="text-center text-gray-500">Pilih filter di atas dan klik "Download CSV Individu" untuk membuat laporan.</p>'; // Reset message
+    });
+
+
+    // ===== Inisialisasi Aplikasi Saat DOM Siap =====
+    document.addEventListener("DOMContentLoaded", () => {
+      updateNetworkStatus();
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+
+      const f = document.getElementById("hb0NameNikFilter");
+      if (f && !f.dataset.bound) {
+        f.addEventListener("input", filterHb0List);
+        f.dataset.bound = "1";
+      }
+
+      const registeredEmail = localStorage.getItem("registeredEmail");
+      const role = localStorage.getItem("role"); 
+
+      if (!registeredEmail) {
+        document.getElementById("registerModal").classList.remove("hidden");
+        document.getElementById("hb0ListView").classList.add("hidden");
+      } else if (!role) {
+        document.getElementById("desaLoginModal").classList.remove("hidden");
+        document.getElementById("hb0ListView").classList.add("hidden");
+        populateLoginDesaDropdown();
+        updateUserInfo();
+      } else {
+        document.getElementById("registerModal").classList.add("hidden");
+        document.getElementById("desaLoginModal").classList.add("hidden");
+        // Initial view is HB0 list
+        document.getElementById("hb0ListView").classList.remove("hidden"); 
+        document.getElementById("reportView").classList.add("hidden"); // Ensure report view is hidden initially
+        document.getElementById("individualReportView").classList.add("hidden"); // Ensure individual report view is hidden initially
+        updateUserInfo();
+        loadAndRenderHb0Data();
+      }
+      
+      // Initial Firebase Auth check/sign-in
+      initAuthAndApp();
+    });
+
+    // Initial sign-in/auth function to ensure Firestore operations can proceed
+    async function initAuthAndApp() {
+        // This function attempts to sign in anonymously or with a custom token
+        // if provided by the Canvas environment.
+        // It's crucial for Firestore operations that require authentication.
+        try {
+            // __initial_auth_token is a global variable provided by the Canvas environment
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+                console.log("Signed in with custom token.");
+            } else {
+                await signInAnonymously(auth);
+                console.log("Signed in anonymously.");
+            }
+        } catch (error) {
+            console.error("Error during Firebase authentication:", error);
+            // Menghapus alert di sini agar tidak muncul di awal
+            // showCustomAlert("Gagal mengautentikasi pengguna. Beberapa fitur mungkin tidak berfungsi dengan benar.", "Autentikasi Gagal");
+        }
+    }
+  </script>
+
+<div id="toast-container" class="toast-container"></div>
+</body>
+</html>
